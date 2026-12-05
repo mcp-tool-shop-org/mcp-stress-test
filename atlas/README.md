@@ -1,14 +1,14 @@
 # mcp-stress-test: how it works
 
-Mapped at 2026-11-11 from commit 034aa3f by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit 4d0d10a by Atlas 1.28.0.
 
 ## What this is
 
 6 parts, mostly Python (76 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 4 doors; the busiest is Publish, which reaches 3 parts. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.
 
-## What changed since 2026-10-15 (bdad139)
+## What changed since 2026-11-11 (034aa3f)
 
-Nothing structural changed since 2026-10-15; 4 files changed content.
+Nothing structural changed since 2026-11-11; 3 files changed content.
 
 ## What comes in
 
