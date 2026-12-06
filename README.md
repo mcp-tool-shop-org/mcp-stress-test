@@ -17,6 +17,8 @@
   <a href="https://mcp-tool-shop-org.github.io/mcp-stress-test/"><img src="https://img.shields.io/badge/Landing_Page-live-blue" alt="Landing Page" /></a>
 </p>
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/mcp-tool-shop-org/mcp-stress-test)](https://m8ven.ai/mcp/mcp-tool-shop-org/mcp-stress-test?s=readme)
+
 ## What is this?
 
 MCP Stress Test is an **offensive security framework** that tests whether your MCP security scanner can detect sophisticated attacks. It generates adversarial tool configurations based on cutting-edge 2025 research and measures scanner effectiveness.
