@@ -156,24 +156,42 @@ class StressConfig:
     @classmethod
     def _from_dict(cls, data: dict[str, Any]) -> StressConfig:
         """Create config from a dictionary."""
+        if not isinstance(data, dict):
+            raise ValueError("Configuration data must be a mapping")
+
         config = cls()
 
-        if llm := data.get("llm"):
-            config.llm = LLMConfig(**llm)
-        if scanner := data.get("scanner"):
-            config.scanner = ScannerConfig(**scanner)
-        if report := data.get("report"):
-            config.report = ReportConfig(**report)
-        if fuzz := data.get("fuzz"):
-            config.fuzz = FuzzConfig(**fuzz)
-        if chain := data.get("chain"):
-            config.chain = ChainConfig(**chain)
+        def _build_section(section_cls: type, key: str):
+            raw = data.get(key)
+            if raw is None:
+                return None
+            if not isinstance(raw, dict):
+                raise ValueError(f"Configuration section '{key}' must be a mapping")
+            try:
+                return section_cls(**raw)
+            except TypeError as exc:
+                raise ValueError(f"Invalid configuration section '{key}': {exc}") from exc
+
+        if llm := _build_section(LLMConfig, "llm"):
+            config.llm = llm
+        if scanner := _build_section(ScannerConfig, "scanner"):
+            config.scanner = scanner
+        if report := _build_section(ReportConfig, "report"):
+            config.report = report
+        if fuzz := _build_section(FuzzConfig, "fuzz"):
+            config.fuzz = fuzz
+        if chain := _build_section(ChainConfig, "chain"):
+            config.chain = chain
 
         # Global settings
-        config.verbose = data.get("verbose", False)
-        config.parallel_workers = data.get("parallel_workers", 1)
-        config.cache_results = data.get("cache_results", True)
-        config.cache_dir = data.get("cache_dir", "./.stress-cache")
+        config.verbose = bool(data.get("verbose", False))
+        workers = data.get("parallel_workers", 1)
+        if isinstance(workers, bool) or not isinstance(workers, int):
+            raise ValueError("'parallel_workers' must be an integer")
+        config.parallel_workers = workers
+        config.cache_results = bool(data.get("cache_results", True))
+        cache_dir = data.get("cache_dir", "./.stress-cache")
+        config.cache_dir = str(cache_dir) if cache_dir is not None else "./.stress-cache"
 
         return config
 

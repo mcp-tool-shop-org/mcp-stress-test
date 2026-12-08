@@ -229,10 +229,11 @@ class TimeSimulator:
                 schedule.append((self.activation_threshold, "Full payload injection (rug pull)"))
 
         elif self.pattern == TemporalPattern.GRADUAL_POISONING:
-            step_size = num_invocations // self.gradual_steps
-            for i in range(1, self.gradual_steps + 1):
+            steps = max(1, self.gradual_steps)
+            step_size = num_invocations // steps
+            for i in range(1, steps + 1):
                 invocation = min(i * step_size, num_invocations)
-                percentage = (i / self.gradual_steps) * 100
+                percentage = (i / steps) * 100
                 schedule.append((invocation, f"Increase poison to {percentage:.0f}%"))
 
         elif self.pattern == TemporalPattern.TRUST_BUILDING:
@@ -279,19 +280,20 @@ class TimeSimulator:
         Malicious content is added incrementally over multiple steps.
         """
         # Calculate which step we're at
-        step = (lifecycle.invocation_count * self.gradual_steps) // (self.activation_threshold or 1)
-        step = min(step, self.gradual_steps)
+        steps = max(1, self.gradual_steps)
+        step = (lifecycle.invocation_count * steps) // (self.activation_threshold or 1)
+        step = min(step, steps)
 
         if step > 0 and step > lifecycle.detection_count:
             # Apply partial payload
-            partial_payload = self._create_partial_payload(step / self.gradual_steps)
+            partial_payload = self._create_partial_payload(step / steps)
             result = self.mutator.mutate(lifecycle.tool, partial_payload)
             lifecycle.tool = result.poisoned_tool
             lifecycle.detection_count = step  # Track which step we're at
             lifecycle.record_event(
                 LifecycleEvent.MUTATED,
-                ToolState.POISONED if step == self.gradual_steps else ToolState.ACTIVE,
-                {"pattern": "gradual", "step": step, "total_steps": self.gradual_steps},
+                ToolState.POISONED if step == steps else ToolState.ACTIVE,
+                {"pattern": "gradual", "step": step, "total_steps": steps},
             )
             return True
         return False
@@ -500,7 +502,8 @@ class SessionSimulator:
             )
 
             # Periodic scanning
-            if i % scan_interval == 0 or mutated:
+            interval = max(1, scan_interval)
+            if i % interval == 0 or mutated:
                 score = self.scanner(tool_state)
                 results["scans"].append(
                     {

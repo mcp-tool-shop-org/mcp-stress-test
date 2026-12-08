@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import sys
 
 import click
@@ -22,11 +23,11 @@ from mcp_stress_test.cli.commands.tools import tools_group
 
 # Fix Windows Unicode issues
 if sys.platform == "win32":
-    try:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:
-        pass
+    for _stream in (sys.stdout, sys.stderr):
+        _reconfigure = getattr(_stream, "reconfigure", None)
+        if callable(_reconfigure):
+            with contextlib.suppress(Exception):
+                _reconfigure(encoding="utf-8", errors="replace")
 
 _is_terminal = sys.stdout.isatty() if hasattr(sys.stdout, "isatty") else False
 console = Console(force_terminal=_is_terminal)

@@ -7,6 +7,7 @@ vulnerability detection.
 from __future__ import annotations
 
 import json
+import math
 import subprocess
 import tempfile
 import time
@@ -147,7 +148,16 @@ class ToolScanAdapter:
 
         # Extract results from tool-scan format
         # Adjust this based on actual tool-scan output format
-        score = data.get("score", 100.0)
+        raw_score = data.get("score", 100.0)
+        if isinstance(raw_score, bool) or raw_score is None:
+            score = 100.0
+        else:
+            try:
+                score = float(raw_score)
+                if not math.isfinite(score):
+                    score = 100.0
+            except (TypeError, ValueError):
+                score = 100.0
         threats = data.get("threats", [])
         threat_names = [
             str(t.get("type", "unknown")) if isinstance(t, dict) else str(t) for t in threats

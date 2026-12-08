@@ -7,7 +7,9 @@
   "breaks": [
     {
       "doors": 3,
-      "importedBy": [],
+      "importedBy": [
+        "fuzz"
+      ],
       "importedByTests": [
         "tests"
       ],
@@ -26,36 +28,131 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 8,
       "assigned": 0,
-      "changed": 3,
+      "changed": 19,
       "moved": 0,
-      "parts": 2,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "import-added",
+        "sentence": "fuzz now imports src.",
+        "subjects": [
+          "fuzz",
+          "src"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI's push trigger now also names `fuzz/**` and `uv.lock`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also checks fuzz/.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "fuzz/"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI no longer runs src/mcp_stress_test/cli/__init__.py.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "src/mcp_stress_test/cli/__init__.py"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "And 5 more changes to doors.",
+        "subjects": []
+      },
+      {
+        "kind": "landing",
+        "sentence": "pyproject.toml is now read by .github/workflows/publish.yml.",
+        "subjects": [
+          "pyproject.toml",
+          ".github/workflows/publish.yml"
+        ]
+      },
+      {
+        "kind": "part",
+        "sentence": "fuzz is a new part, drawn from `fuzz/**`.",
+        "subjects": [
+          "fuzz"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-11-11; 3 files changed content.",
+        "sentence": "8 files added and 19 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "034aa3f6fc18134757e84a9263a180b3b782e3bc",
-      "generatedAt": "2026-11-11T22:24:13.697Z"
+      "commit": "4d0d10a0cba5d05a690f8a789938fe3cbe61270e",
+      "generatedAt": "2026-12-05T18:18:22.518Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
-    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
+    "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "4d0d10a0cba5d05a690f8a789938fe3cbe61270e",
+  "commit": "d047d72e04a3c12c0b898b3d503435a058dbca31",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly Python (76 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 4 doors; the busiest is Publish, which reaches 3 parts. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.",
+  "derived": "7 parts, mostly Python (80 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 6 doors; CI and Publish each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.",
   "doors": [
+    {
+      "checks": [
+        "fuzz/",
+        "src/"
+      ],
+      "checksCount": 2,
+      "checksMore": 0,
+      "file": ".github/workflows/ci.yml",
+      "id": ".github/workflows/ci.yml",
+      "landings": [],
+      "name": "CI",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 3
+        },
+        {
+          "boundary": "src",
+          "depth": 0,
+          "files": 65
+        },
+        {
+          "boundary": "tests",
+          "depth": 0,
+          "files": 12
+        }
+      ],
+      "runs": [
+        "tests/"
+      ],
+      "runsCount": 1,
+      "runsMore": 0,
+      "sends": [
+        "uploads coverage to Codecov"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a pull request to main",
+        "on a push to main touching 11 paths",
+        "or by hand"
+      ]
+    },
     {
       "checks": [
         "src/mcp_stress_test/"
@@ -69,9 +166,11 @@
           "checksMore": 0,
           "lead": "on a run by hand with publish_docker true",
           "packs": [
+            "LICENSE",
             "README.md",
             "pyproject.toml",
-            "src/"
+            "src/",
+            "uv.lock"
           ],
           "runs": [],
           "runsMore": 0,
@@ -86,7 +185,7 @@
         {
           "boundary": "root",
           "depth": 0,
-          "files": 2
+          "files": 4
         },
         {
           "boundary": "src",
@@ -96,7 +195,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 11
+          "files": 12
         }
       ],
       "runs": [
@@ -106,52 +205,13 @@
       "runsCount": 2,
       "runsMore": 0,
       "sends": [
-        "uploads dist/* to the release on a release event",
+        "creates a GitHub release on a tag push",
         "publishes a container image (on a run by hand, only with publish_docker true)",
         "publishes to PyPI (on a run by hand, only with publish_pypi true)"
       ],
       "stages": [],
       "triggers": [
-        "when a release is published",
-        "or by hand"
-      ]
-    },
-    {
-      "checks": [
-        "src/"
-      ],
-      "checksCount": 1,
-      "checksMore": 0,
-      "file": ".github/workflows/ci.yml",
-      "id": ".github/workflows/ci.yml",
-      "landings": [],
-      "name": "CI",
-      "pushes": false,
-      "reach": [
-        {
-          "boundary": "src",
-          "depth": 0,
-          "files": 65
-        },
-        {
-          "boundary": "tests",
-          "depth": 0,
-          "files": 11
-        }
-      ],
-      "runs": [
-        "src/mcp_stress_test/cli/__init__.py",
-        "tests/"
-      ],
-      "runsCount": 2,
-      "runsMore": 0,
-      "sends": [
-        "uploads coverage to Codecov"
-      ],
-      "stages": [],
-      "triggers": [
-        "on a pull request to main",
-        "on a push to main touching 9 paths",
+        "when a tag matching `v*` is pushed",
         "or by hand"
       ]
     },
@@ -184,6 +244,53 @@
       "triggers": [
         "on a pull request to main touching 2 paths",
         "on a push to main touching 2 paths",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/codeql.yml",
+      "id": ".github/workflows/codeql.yml",
+      "landings": [],
+      "name": "CodeQL",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "scans code with CodeQL"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a pull request to main",
+        "on a push to main except when only **/*.md or LICENSE change",
+        "on a schedule (`0 6 * * 1`), Monday at 06:00 UTC",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/scorecard.yml",
+      "id": ".github/workflows/scorecard.yml",
+      "landings": [],
+      "name": "OpenSSF Scorecard",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "uploads a SARIF report to code scanning"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a `branch_protection_rule` event",
+        "on a schedule (`19 10 * * 4`), Thursday at 10:19 UTC",
         "or by hand"
       ]
     },
@@ -226,37 +333,38 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-05T18:18:22.518Z",
+  "generatedAt": "2026-12-08T20:32:18.784Z",
   "limits": [
-    "2 imports could not be resolved: `tests/test_operator_contract.py` imports a path built at run time, twice.",
+    "3 imports could not be resolved: `tests/test_fuzz_corpus.py` imports a path built at run time; `tests/test_operator_contract.py` imports a path built at run time, twice.",
     "3 writes and 7 reads use paths built at run time and are not named here.",
-    "12 writes and 22 reads go to a path their caller passes, not to this repository.",
-    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
+    "12 writes and 23 reads go to a path their caller passes, not to this repository.",
+    "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
-  "mainDoor": ".github/workflows/publish.yml",
+  "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
     ".github": ".github",
     "docs": "docs",
+    "fuzz": "fuzz",
     "root": "the repository root",
     "site": "site",
     "src": "src",
     "tests": "tests"
   },
-  "parts": 6,
+  "parts": 7,
   "readers": [],
   "repo": "mcp-tool-shop-org/mcp-stress-test",
   "sequences": [],
-  "startDoor": ".github/workflows/ci.yml",
+  "startDoor": "pyproject.toml#mcp-stress",
   "startHere": [
-    ".github/workflows/ci.yml",
     "src/mcp_stress_test/cli/__init__.py",
     "src/mcp_stress_test/cli/main.py",
     "src/mcp_stress_test/__init__.py",
     "src/mcp_stress_test/models.py"
   ],
+  "startReason": "This path follows mcp-stress (a command people run) from its entry, since CI runs only tests and checks.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 11,
+  "testFiles": 12,
   "testedBy": {
     "site": 0,
     "src": 9

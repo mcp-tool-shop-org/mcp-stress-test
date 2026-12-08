@@ -2,16 +2,17 @@
 # MCP Stress Test - Publish
 # =============================================================================
 #
-# Handles PyPI publishing, GitHub releases, and Docker images.
-# Triggers on release published events only.
+# Handles PyPI publishing, draft-first immutable GitHub releases, and Docker images.
+# Triggers on version tag pushes (v*) or manual workflow_dispatch.
 #
 # =============================================================================
 
 name: Publish
 
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
     inputs:
       publish_pypi:
@@ -27,14 +28,13 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   PYTHON_DEFAULT: '3.12'
   PACKAGE_NAME: mcp-stress-test
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   # ===========================================================================
@@ -43,25 +43,40 @@ jobs:
   build:
     name: Build Package
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@v7.1.0
+      - name: Verify tag matches pyproject.toml version
+        if: github.ref_type == 'tag'
+        run: |
+          PKG_VERSION=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          echo "Tag: ${GITHUB_REF_NAME} -> ${TAG_VERSION}"
+          echo "Package: ${PKG_VERSION}"
+          if [ "${PKG_VERSION}" != "${TAG_VERSION}" ]; then
+            echo "::error::Tag ${TAG_VERSION} does not match pyproject.toml version ${PKG_VERSION}"
+            exit 1
+          fi
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ env.PYTHON_DEFAULT }}
 
-      - name: Install build tools
-        run: |
-          python -m pip install --upgrade pip
-          pip install build twine
+      - name: Install locked build tools
+        run: uv sync --locked --group build
 
       - name: Build package
-        run: python -m build
+        run: uv build
 
       - name: Check package
-        run: twine check dist/*
+        run: uv run --no-sync twine check dist/*
 
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -75,22 +90,25 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ env.PYTHON_DEFAULT }}
 
-      - name: Install package
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+      - name: Install locked dependencies
+        run: uv sync --locked --extra dev
 
       - name: Run tests
-        run: pytest tests/ -v --tb=short
+        run: uv run --no-sync pytest -W error tests/ -v --tb=short
 
   # ===========================================================================
   # Dist smoke — install the built artifacts, no checkout src on PYTHONPATH
@@ -98,10 +116,12 @@ jobs:
   package-smoke:
     name: Package smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [build]
+    permissions: {}
     steps:
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ env.PYTHON_DEFAULT }}
 
@@ -113,9 +133,8 @@ jobs:
 
       - name: Smoke-test wheel
         run: |
-          python -m venv .venv-wheel
-          .venv-wheel/bin/pip install --upgrade pip
-          .venv-wheel/bin/pip install dist/*.whl
+          uv venv .venv-wheel
+          uv pip install --python .venv-wheel/bin/python dist/*.whl
           unset PYTHONPATH
           .venv-wheel/bin/mcp-stress --version
           .venv-wheel/bin/mcp-stress info
@@ -123,9 +142,8 @@ jobs:
 
       - name: Smoke-test sdist
         run: |
-          python -m venv .venv-sdist
-          .venv-sdist/bin/pip install --upgrade pip
-          .venv-sdist/bin/pip install dist/*.tar.gz
+          uv venv .venv-sdist
+          uv pip install --python .venv-sdist/bin/python dist/*.tar.gz
           unset PYTHONPATH
           .venv-sdist/bin/mcp-stress --version
           .venv-sdist/bin/mcp-stress info
@@ -137,8 +155,9 @@ jobs:
   publish-pypi:
     name: Publish to PyPI
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [build, test, package-smoke]
-    if: github.event_name == 'release' || github.event.inputs.publish_pypi == 'true'
+    if: github.ref_type == 'tag' || github.event.inputs.publish_pypi == 'true'
     environment:
       name: pypi
       url: https://pypi.org/project/mcp-stress-test/
@@ -157,21 +176,25 @@ jobs:
         with:
           verbose: true
           print-hash: true
+          skip-existing: true
 
   # ===========================================================================
-  # Create GitHub Release Assets
+  # Create Draft-First Immutable GitHub Release
   # ===========================================================================
   release-assets:
-    name: Upload Release Assets
+    name: Create Immutable GitHub Release
     runs-on: ubuntu-latest
-    needs: [build, test, package-smoke]
-    if: github.event_name == 'release'
+    timeout-minutes: 10
+    needs: [build, test, package-smoke, publish-pypi]
+    if: github.ref_type == 'tag'
     permissions:
       contents: write
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Download artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -179,10 +202,16 @@ jobs:
           name: dist
           path: dist/
 
-      - name: Upload assets to release
+      - name: Create draft release with assets, then publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" dist/*
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --draft \
+            --title "mcp-stress-test ${GITHUB_REF_NAME}" \
+            --generate-notes \
+            --verify-tag
+          gh release edit "${GITHUB_REF_NAME}" --draft=false
 
   # ===========================================================================
   # Build and Push Docker Image
@@ -190,15 +219,18 @@ jobs:
   docker:
     name: Build Docker Image
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: [build, test, package-smoke]
-    if: github.event_name == 'release' || github.event.inputs.publish_docker == 'true'
+    if: github.ref_type == 'tag' || github.event.inputs.publish_docker == 'true'
     permissions:
       contents: read
       packages: write
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -219,7 +251,7 @@ jobs:
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=sha,prefix=
-            type=raw,value=latest,enable=${{ github.event_name == 'release' }}
+            type=raw,value=latest,enable=${{ github.ref_type == 'tag' }}
 
       - name: Build and push
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0

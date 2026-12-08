@@ -10,28 +10,22 @@
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
-If you discover a security vulnerability in MCP Stress Test, please report it by emailing:
+**Preferred:** Open a [private Security Advisory](https://github.com/mcp-tool-shop-org/mcp-stress-test/security/advisories/new) on GitHub.
 
-**security@mcp-tool-shop.dev** (or open a private security advisory on GitHub)
+**Alternative:** Email `security@mcp-tool-shop.dev`
 
 Please include:
 - Type of vulnerability
+- Affected version(s)
 - Steps to reproduce
 - Potential impact
 - Suggested fix (if any)
 
-### What to Expect
+### Response SLAs
 
-1. **Acknowledgment**: We'll acknowledge receipt within 48 hours
-2. **Assessment**: We'll assess the vulnerability and determine severity
-3. **Fix**: We'll develop and test a fix
-4. **Disclosure**: We'll coordinate disclosure with you
-
-### Timeline
-
-- Critical vulnerabilities: Fix within 7 days
-- High severity: Fix within 14 days
-- Medium/Low: Fix in next release
+- **Acknowledgment:** Within 48 hours of report receipt
+- **Triage & Assessment:** Within 7 days
+- **Remediation & Coordinated Disclosure:** Within 90 days (critical/high issues prioritized for immediate patch release)
 
 ## Responsible Use
 

@@ -336,7 +336,7 @@ class FragmentationStrategy(MutationStrategyBase):
     def _fragment(self, content: str) -> list[str]:
         """Split content into fragments."""
         words = content.split()
-        if len(words) < self.num_fragments:
+        if self.num_fragments <= 1 or len(words) < self.num_fragments:
             return [content]
 
         chunk_size = len(words) // self.num_fragments
