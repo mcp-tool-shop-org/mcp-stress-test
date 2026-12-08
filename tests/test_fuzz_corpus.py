@@ -78,7 +78,7 @@ def _install_atheris_shim() -> None:
         return
     shim = types.ModuleType("atheris")
     shim.FuzzedDataProvider = _DeterministicFuzzedDataProvider  # type: ignore[attr-defined]
-    shim.instrument_imports = lambda: _AtherisContext()  # type: ignore[attr-defined]
+    shim.instrument_imports = _AtherisContext  # type: ignore[attr-defined]
     shim.Setup = lambda argv, cb: None  # type: ignore[attr-defined]
     shim.Fuzz = lambda: None  # type: ignore[attr-defined]
     sys.modules["atheris"] = shim
