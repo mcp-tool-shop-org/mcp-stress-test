@@ -10,7 +10,7 @@ Specification: https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html
 from __future__ import annotations
 
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from mcp_stress_test import __version__
@@ -154,7 +154,7 @@ class SARIFReporter(BaseReporter):
             "invocations": [
                 {
                     "executionSuccessful": True,
-                    "endTimeUtc": datetime.utcnow().isoformat() + "Z",
+                    "endTimeUtc": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
                 }
             ],
         }

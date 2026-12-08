@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 from pathlib import Path
 
 import click
@@ -15,10 +16,13 @@ console = Console()
 
 
 def _as_float(value: object, default: float) -> float:
+    if isinstance(value, bool) or value is None:
+        return default
     try:
-        return float(value)  # type: ignore[arg-type]
+        numeric = float(value)  # type: ignore[arg-type]
     except (TypeError, ValueError):
         return default
+    return numeric if math.isfinite(numeric) else default
 
 
 _OPTIONAL_METRIC_KEYS: dict[str, tuple[str, ...]] = {

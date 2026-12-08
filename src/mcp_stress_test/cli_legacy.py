@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sys
 from datetime import datetime
@@ -17,11 +18,11 @@ from mcp_stress_test.patterns import PatternLibrary, load_payloads
 
 # Force UTF-8 on Windows to avoid Unicode encoding errors
 if sys.platform == "win32":
-    try:
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-    except Exception:
-        pass  # May fail in test runners
+    for _stream in (sys.stdout, sys.stderr):
+        _reconfigure = getattr(_stream, "reconfigure", None)
+        if callable(_reconfigure):
+            with contextlib.suppress(Exception):
+                _reconfigure(encoding="utf-8", errors="replace")  # May fail in test runners
 
 # Check if we're in a terminal (not a test runner)
 _is_terminal = sys.stdout.isatty() if hasattr(sys.stdout, "isatty") else False

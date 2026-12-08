@@ -15,6 +15,7 @@
   <a href="https://pypi.org/project/mcp-stress-test/"><img src="https://img.shields.io/pypi/v/mcp-stress-test" alt="PyPI" /></a>
   <a href="https://github.com/mcp-tool-shop-org/mcp-stress-test/blob/main/LICENSE"><img src="https://img.shields.io/github/license/mcp-tool-shop-org/mcp-stress-test" alt="License: MIT" /></a>
   <a href="https://mcp-tool-shop-org.github.io/mcp-stress-test/"><img src="https://img.shields.io/badge/Landing_Page-live-blue" alt="Landing Page" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/mcp-stress-test"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/mcp-stress-test/badge" alt="OpenSSF Scorecard" /></a>
 </p>
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/mcp-tool-shop-org/mcp-stress-test)](https://m8ven.ai/mcp/mcp-tool-shop-org/mcp-stress-test?s=readme)

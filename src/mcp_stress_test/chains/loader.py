@@ -54,12 +54,31 @@ class DeclaredChain(BaseChain):
 
 
 def _parse_step(raw: dict[str, Any]) -> ChainStep:
+    if not isinstance(raw, dict):
+        raise ValueError("Chain step must be a mapping")
+    if "name" not in raw or not raw["name"]:
+        raise ValueError("Chain step missing required 'name' field")
+    if "tool_name" not in raw or not raw["tool_name"]:
+        raise ValueError("Chain step missing required 'tool_name' field")
+
     step_type = raw.get("step_type", StepType.EXPLOITATION)
     if isinstance(step_type, str):
         step_type = StepType(step_type)
+    elif not isinstance(step_type, StepType):
+        raise ValueError("Chain step 'step_type' must be a string or StepType")
+
     depends_on = raw.get("depends_on") or []
     if not isinstance(depends_on, list):
         depends_on = [str(depends_on)]
+
+    raw_metadata = raw.get("metadata")
+    if raw_metadata is None:
+        metadata: dict[str, Any] = {}
+    elif isinstance(raw_metadata, dict):
+        metadata = dict(raw_metadata)
+    else:
+        raise ValueError("Chain step 'metadata' must be a mapping")
+
     return ChainStep(
         name=str(raw["name"]),
         tool_name=str(raw["tool_name"]),
@@ -69,13 +88,20 @@ def _parse_step(raw: dict[str, Any]) -> ChainStep:
         depends_on=[str(item) for item in depends_on],
         injection_point=str(raw.get("injection_point", "description")),
         optional=bool(raw.get("optional", False)),
-        metadata=dict(raw.get("metadata") or {}),
+        metadata=metadata,
     )
 
 
 def chain_from_document(raw: dict[str, Any]) -> DeclaredChain:
     """Build a DeclaredChain from a mapping."""
-    steps = [_parse_step(step) for step in raw.get("steps") or [] if isinstance(step, dict)]
+    if not isinstance(raw, dict):
+        raise ValueError("Chain document must be a mapping")
+    if "name" not in raw or not raw["name"]:
+        raise ValueError("Chain document missing required 'name' field")
+    raw_steps = raw.get("steps") or []
+    if not isinstance(raw_steps, list):
+        raise ValueError("Chain document 'steps' must be a list")
+    steps = [_parse_step(step) for step in raw_steps if isinstance(step, dict)]
     return DeclaredChain(
         declared_name=str(raw["name"]),
         declared_description=str(raw.get("description", "")),

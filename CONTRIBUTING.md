@@ -5,20 +5,20 @@ Thanks for your interest in contributing! This document provides guidelines for 
 ## Ways to Contribute
 
 ### 1. Report Bugs
-Found a bug? [Open an issue](https://github.com/mcp-tool-shop/mcp-stress-test/issues/new?template=bug_report.yml) with:
+Found a bug? [Open an issue](https://github.com/mcp-tool-shop-org/mcp-stress-test/issues/new?template=bug_report.yml) with:
 - Clear description of the problem
 - Steps to reproduce
 - Expected vs actual behavior
 - Your environment (OS, Python version)
 
 ### 2. Suggest Features
-Have an idea? [Open a feature request](https://github.com/mcp-tool-shop/mcp-stress-test/issues/new?template=feature_request.yml) describing:
+Have an idea? [Open a feature request](https://github.com/mcp-tool-shop-org/mcp-stress-test/issues/new?template=feature_request.yml) describing:
 - The problem you're trying to solve
 - Your proposed solution
 - Alternatives you've considered
 
 ### 3. Submit Attack Patterns
-Discovered a new attack vector? [Submit it](https://github.com/mcp-tool-shop/mcp-stress-test/issues/new?template=attack_pattern.yml) with:
+Discovered a new attack vector? [Submit it](https://github.com/mcp-tool-shop-org/mcp-stress-test/issues/new?template=attack_pattern.yml) with:
 - Attack description and paradigm
 - Example payload
 - Detection hints
@@ -31,14 +31,15 @@ Ready to code? Follow the development workflow below.
 
 ```bash
 # Clone the repo
-git clone https://github.com/mcp-tool-shop/mcp-stress-test
+git clone https://github.com/mcp-tool-shop-org/mcp-stress-test
 cd mcp-stress-test
 
-# Create virtual environment
+# Sync locked dependencies with uv (Python >= 3.11)
+uv sync --locked --extra dev
+
+# Or install with pip
 python -m venv venv
 source venv/bin/activate  # or `venv\Scripts\activate` on Windows
-
-# Install with dev dependencies
 pip install -e ".[dev,fuzzing]"
 
 # Install pre-commit hooks
@@ -67,16 +68,16 @@ Follow these guidelines:
 
 ```bash
 # Format code
-ruff format .
+uv run --no-sync ruff format .
 
 # Lint
-ruff check .
+uv run --no-sync ruff check .
 
 # Type check
-pyright src/
+uv run --no-sync pyright src/
 
-# Run tests
-pytest tests/ -v
+# Run tests (warnings treated as errors)
+uv run --no-sync pytest -W error tests/ -v
 ```
 
 ### 4. Commit Changes
@@ -104,7 +105,7 @@ Prefixes:
 git push origin feature/your-feature-name
 ```
 
-Then [open a pull request](https://github.com/mcp-tool-shop/mcp-stress-test/pulls).
+Then [open a pull request](https://github.com/mcp-tool-shop-org/mcp-stress-test/pulls).
 
 ## Code Guidelines
 
@@ -165,7 +166,20 @@ pytest tests/test_generator.py -v
 
 # Run specific test
 pytest tests/test_generator.py::test_direct_injection -v
+
+# Run deterministic fuzz corpus tests
+pytest -W error tests/test_fuzz_corpus.py -v
 ```
+
+### Fuzzing (PythonAtheris / OSS-Fuzz)
+
+Pure CPU parsers, mutation strategies, reporters, and offline CLI paths have Atheris fuzz harnesses under `fuzz/`:
+
+- `fuzz/fuzz_parsers.py`
+- `fuzz/fuzz_mutations.py`
+- `fuzz/fuzz_cli.py`
+
+Run `tests/test_fuzz_corpus.py` offline anywhere, or run the harnesses directly with `atheris` on Linux.
 
 ## Documentation
 
@@ -176,19 +190,18 @@ pytest tests/test_generator.py::test_direct_injection -v
 
 ## Review Process
 
-1. All PRs require at least one review
-2. CI checks must pass
-3. Tests must maintain or improve coverage
-4. Documentation must be updated
+1. Pull requests must pass all CI checks (lint, tests, typecheck, dependency audit, CodeQL)
+2. Tests must maintain or improve coverage
+3. Documentation must be updated
 
 ## Security
 
-For security vulnerabilities, please see [SECURITY.md](SECURITY.md).
+For security vulnerabilities, please see [SECURITY.md](SECURITY.md) or open a [private Security Advisory](https://github.com/mcp-tool-shop-org/mcp-stress-test/security/advisories/new).
 
 ## Questions?
 
-- Open a [discussion](https://github.com/mcp-tool-shop/mcp-stress-test/discussions)
-- Check existing [issues](https://github.com/mcp-tool-shop/mcp-stress-test/issues)
+- Open a [discussion](https://github.com/mcp-tool-shop-org/mcp-stress-test/discussions)
+- Check existing [issues](https://github.com/mcp-tool-shop-org/mcp-stress-test/issues)
 
 ## License
 

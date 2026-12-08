@@ -3,7 +3,7 @@
 # =============================================================================
 #
 # Fast CI checks for every push and PR.
-# Combines lint, test, and type check into a single workflow.
+# Combines lint, test, type check, and dependency audit using locked uv deps.
 #
 # =============================================================================
 
@@ -14,8 +14,10 @@ on:
     branches: [main]
     paths:
       - 'pyproject.toml'
+      - 'uv.lock'
       - 'src/**'
       - 'tests/**'
+      - 'fuzz/**'
       - '.github/workflows/**'
       - 'atlas/**'
       - 'site/package.json'
@@ -31,8 +33,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   # ===========================================================================
@@ -41,27 +42,27 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.12'
 
-      - name: Install linters
-        # PINNED. This was `pip install ruff`, so every ruff release was a live
-        # dependency of CI going green. 0.16.x formats Python code blocks inside
-        # Markdown, which turned this repo red on an illustrative snippet in
-        # ROADMAP.md -- a docs file, on a release nobody here asked for. Bump this
-        # deliberately and take the reformat in the same commit.
-        run: pip install ruff==0.16.6
+      - name: Install locked dependencies
+        run: uv sync --locked --extra dev
 
       - name: Check formatting
-        run: ruff format --check .
+        run: uv run --no-sync ruff format --check .
 
       - name: Check linting
-        run: ruff check . --output-format=github
+        run: uv run --no-sync ruff check . --output-format=github
 
   # ===========================================================================
   # Test
@@ -69,7 +70,10 @@ jobs:
   test:
     name: Test (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: lint
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -79,17 +83,18 @@ jobs:
       # on a pull request or a push to the default branch.
       COVERAGE_LEG: ${{ matrix.python-version == '3.11' && (github.event_name == 'pull_request' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
-          cache: 'pip'
 
       - name: Set up Node for the Atlas check
         if: matrix.python-version == '3.12'
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
 
@@ -97,21 +102,17 @@ jobs:
         if: matrix.python-version == '3.12'
         run: npx --yes @dogfood-lab/atlas@1.28.0 check
 
-      - name: Install package
-        run: |
-          pip install --upgrade pip
-          pip install -e ".[dev]"
+      - name: Install locked dependencies
+        run: uv sync --locked --extra dev
 
       - name: Run tests
         id: tests
-        run: pytest tests/ -v --tb=short --cov=mcp_stress_test --cov-report=term-missing --cov-report=xml --junitxml=junit.xml
+        run: uv run --no-sync pytest -W error tests/ -v --tb=short --cov=mcp_stress_test --cov-report=term-missing --cov-report=xml --junitxml=junit.xml
 
       # The codecov job below uploads what these two steps save; this job
       # never holds an OIDC token. Coverage is saved when the tests passed,
       # and test results whenever they ran, failures included, because a
-      # failing test is what that report exists to show. A save step with no
-      # file to save fails the job. overwrite lets a re-run of this job
-      # replace the artifact its earlier attempt saved.
+      # failing test is what that report exists to show.
       - name: Save coverage for Codecov
         if: ${{ env.COVERAGE_LEG == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -134,19 +135,14 @@ jobs:
 
       - name: Test CLI
         run: |
-          mcp-stress --version
-          mcp-stress info
-          mcp-stress chain list
+          uv run --no-sync mcp-stress --version
+          uv run --no-sync mcp-stress info
+          uv run --no-sync mcp-stress chain list
 
   codecov:
     # Uploads what the test job saved, from a job of its own, so the OIDC
     # token that signs in to Codecov never exists beside the install and the
-    # tests. The checkout, which keeps no token, is there only so Codecov can
-    # match report paths to files: the job installs nothing and runs none of
-    # the repository's code. It runs whenever the test job ran, failures
-    # included, so failing tests still reach Codecov, and only on the events
-    # that collect coverage. A run the concurrency group cancels uploads
-    # nothing, and each run reads only its own artifacts.
+    # tests.
     needs: test
     if: ${{ !cancelled() && needs.test.result != 'cancelled' && needs.test.result != 'skipped' && (github.event_name == 'pull_request' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) }}
     runs-on: ubuntu-latest
@@ -155,13 +151,10 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # Each artifact unpacks where the test job wrote its files. A pattern
-      # that matches nothing, unlike a name, does not fail: a failing test
-      # run saves test results and no coverage.
       - name: Download coverage
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -174,11 +167,6 @@ jobs:
           pattern: codecov-test-results
           path: .
 
-      # After a passing test job both artifacts exist, so each upload runs,
-      # and fails the job if its files are missing; after a failing one each
-      # runs when its files arrived. Both sign in with OIDC, fail the job when
-      # Codecov refuses the report, and run the Codecov CLI at a fixed version
-      # rather than whichever is newest.
       - name: Upload coverage to Codecov
         if: ${{ needs.test.result == 'success' || hashFiles('coverage.xml') != '' }}
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
@@ -206,23 +194,25 @@ jobs:
   typecheck:
     name: Type Check
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: lint
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.12'
 
-      - name: Install dependencies
-        run: |
-          pip install --upgrade pip
-          pip install -e ".[dev]"
-          pip install pyright
+      - name: Install locked dependencies
+        run: uv sync --locked --extra dev
 
       - name: Run Pyright
-        run: pyright src/
+        run: uv run --no-sync pyright src/
 
   # ===========================================================================
   # Dependency audit — one interpreter, not on the test matrix
@@ -230,21 +220,21 @@ jobs:
   pip-audit:
     name: pip-audit
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.12'
 
-      - name: Install package
-        run: |
-          pip install --upgrade pip
-          pip install -e ".[dev]"
+      - name: Install locked dependencies
+        run: uv sync --locked --extra dev --group audit
 
       - name: Audit installed graph
-        # PINNED the same way ruff is pinned to 0.16.6. Bump deliberately.
-        run: |
-          pip install pip-audit==2.10.1
-          pip-audit
+        run: uv run --no-sync pip-audit --skip-editable --vulnerability-service osv --progress-spinner off --timeout 30

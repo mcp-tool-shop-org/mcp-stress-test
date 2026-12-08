@@ -21,7 +21,7 @@
           "path": ".github/ISSUE_TEMPLATE/feature_request.yml"
         },
         {
-          "hash": "b8c464773861fe68e4b1b0df057b4a5e0e5aaf7eb3d699311891b1940ce4387b",
+          "hash": "73309d9999c2bfdcc206949616a795d256aa7bbbbb327cb5358b5983e7c9f1a9",
           "path": ".github/dependabot.yml"
         },
         {
@@ -45,16 +45,24 @@
           "path": ".github/issue_bodies/005-p2-performance-regression-suite.md"
         },
         {
-          "hash": "448c07af4da646c4c780a4881bc1cdb829e26aa3c41edf811f9e01359ba02250",
+          "hash": "11153d82ffae3cd51e90e9e9462006ce73ab6140a60d5de37ddca2cbb5d4f5d6",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "662dd992903c9d9365ff3f629035756cb6ed486b6666826eb72a9d9e69554a2d",
+          "hash": "0762f3982b9664e51c96f156f01961834b235d9f19f43c3ec4a76e93d61e0666",
+          "path": ".github/workflows/codeql.yml"
+        },
+        {
+          "hash": "4b68ce22c9fb4f00dabdc8738182b0caa99b8dd39232e402ee820077d1ca908f",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "e716a623df7669e08319e8630bd0f0a8aee10b85ea77dad35a0a36179a7a79e3",
+          "hash": "fd70c799c363bdf2ec9f1bbf2b8d84867d06af4d594d3a6527917466546c7dbf",
           "path": ".github/workflows/publish.yml"
+        },
+        {
+          "hash": "425f4e5fbb3973697f7bed610e11d89206899197636766817e126b5b1ac1173d",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -99,6 +107,89 @@
       "externals": 0,
       "files": [
         {
+          "exports": [
+            "TestOneInput",
+            "main"
+          ],
+          "failurePaths": [
+            {
+              "in": "TestOneInput",
+              "kind": "raise",
+              "line": 66
+            }
+          ],
+          "hash": "244f00e5a5b61274e2f3ee9e124912a4be5b89795435513e8c0cba538cf96527",
+          "importsFiles": [
+            "src/mcp_stress_test/cli/main.py"
+          ],
+          "path": "fuzz/fuzz_cli.py"
+        },
+        {
+          "exports": [
+            "TestOneInput",
+            "main"
+          ],
+          "hash": "36b9a26d3ac7006cfac087c8b8f74460a74ab86454d8ab815753d60262738d63",
+          "importsFiles": [
+            "src/mcp_stress_test/core/protocols.py",
+            "src/mcp_stress_test/fuzzing/mutations.py",
+            "src/mcp_stress_test/generator/mutator.py",
+            "src/mcp_stress_test/generator/strategies.py",
+            "src/mcp_stress_test/generator/time_simulator.py",
+            "src/mcp_stress_test/models.py",
+            "src/mcp_stress_test/reporters/__init__.py",
+            "src/mcp_stress_test/scanners/mock.py"
+          ],
+          "path": "fuzz/fuzz_mutations.py"
+        },
+        {
+          "exports": [
+            "TestOneInput",
+            "main"
+          ],
+          "failurePaths": [
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 74
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 106
+            }
+          ],
+          "hash": "5e9b0b27d725db433994304a0497ae2e3fd71d372dee670157d7490fd2487199",
+          "importsFiles": [
+            "src/mcp_stress_test/chains/loader.py",
+            "src/mcp_stress_test/cli/commands/report.py",
+            "src/mcp_stress_test/core/config.py",
+            "src/mcp_stress_test/models.py",
+            "src/mcp_stress_test/scanners/cli_adapter.py",
+            "src/mcp_stress_test/scanners/tool_scan.py"
+          ],
+          "path": "fuzz/fuzz_parsers.py"
+        }
+      ],
+      "globs": [
+        "fuzz/**"
+      ],
+      "importConfidence": "full",
+      "name": "fuzz",
+      "origin": "authored",
+      "role": "test",
+      "testedBy": 0,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
           "hash": "d44aaf2933d74d04ab09e5c7dea141924616fe6637b147b85852713a868d228b",
           "path": ".gitignore"
         },
@@ -111,11 +202,11 @@
           "path": "CLAUDE.md"
         },
         {
-          "hash": "a95b37a74335bd84e846aef64ffd770ff231acd47ce7ff6721cd31e261e37a29",
+          "hash": "7e62a929780da45b40e9f2b26d021b0adb1c3ff74acf5d6fbe08a8ae17924780",
           "path": "CONTRIBUTING.md"
         },
         {
-          "hash": "05b1aea0843e929a13246f252981ad8b5dfd8d864daab00d0cd5cd20a91e328f",
+          "hash": "a3b82b8f25e18a2eac442abaed1ded30bf19e4b4bea48108dc26d1ba3ec50b36",
           "path": "Dockerfile"
         },
         {
@@ -151,7 +242,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "747e75a0b321e7e475aee0062b42b45d92bfab6b15571a1bd3f55ea4bd5ee081",
+          "hash": "16c5fed67e2faf362f1c6e26758ac765c9acb592ec74b853f4a365d3faff6f6b",
           "path": "README.md"
         },
         {
@@ -179,7 +270,7 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "112a340d5cfa5c3b2c8c4d0a0b7053f4e0861c13e75f5aa32568365c2ab723e1",
+          "hash": "b92882dccff85b75bfbcb9eab29affa9e18314aafca932d27f563b80a9deab22",
           "path": "SECURITY.md"
         },
         {
@@ -195,8 +286,16 @@
           "path": "logo.png"
         },
         {
-          "hash": "79d6f7370a9511ab11ee0231e5cc04ecf898d21157bbedf146a84a55023b4027",
+          "hash": "94c6d25ebcecf2f7069cb8c3d6dc2fade59e38691851f0854e3b01173380a90c",
           "path": "pyproject.toml"
+        },
+        {
+          "hash": "95c4653ddb09c896f4076266ee01bc92ad4bbc6fff66ba027f7c9994344f2b49",
+          "path": "reqs.tmp"
+        },
+        {
+          "hash": "857aafda39e5171d1ac45bea03851451fabc26cc38ef08c655c39e2cbd096832",
+          "path": "uv.lock"
         }
       ],
       "globs": [
@@ -570,7 +669,49 @@
             "register_chain",
             "registered_chains"
           ],
-          "hash": "e4c7f2c7cd4d29bb1c50fec082874450ec81892c47b7cbb63e03a0b3435f3bf8",
+          "failurePaths": [
+            {
+              "in": "_parse_step",
+              "kind": "raise",
+              "line": 58
+            },
+            {
+              "in": "_parse_step",
+              "kind": "raise",
+              "line": 60
+            },
+            {
+              "in": "_parse_step",
+              "kind": "raise",
+              "line": 62
+            },
+            {
+              "in": "_parse_step",
+              "kind": "raise",
+              "line": 68
+            },
+            {
+              "in": "_parse_step",
+              "kind": "raise",
+              "line": 80
+            },
+            {
+              "in": "chain_from_document",
+              "kind": "raise",
+              "line": 98
+            },
+            {
+              "in": "chain_from_document",
+              "kind": "raise",
+              "line": 100
+            },
+            {
+              "in": "chain_from_document",
+              "kind": "raise",
+              "line": 103
+            }
+          ],
+          "hash": "673f15a7c2e29c8fcc56db9e16781e53d5c006c41ab16d065dd5dc4f30be6099",
           "importsFiles": [
             "src/mcp_stress_test/chains/base.py"
           ],
@@ -726,90 +867,90 @@
             {
               "in": "_as_float",
               "kind": "except",
-              "line": 20
+              "line": 23
             },
             {
               "in": "_read_optional_float",
               "kind": "except",
-              "line": 37
+              "line": 41
             },
             {
               "in": "parse_report_input",
               "kind": "raise",
-              "line": 181
+              "line": 185
             },
             {
               "in": "parse_report_input",
               "kind": "raise",
-              "line": 189
+              "line": 193
             },
             {
               "in": "parse_report_input",
               "kind": "raise",
-              "line": 198
+              "line": 202
             },
             {
               "in": "parse_report_input",
               "kind": "raise",
-              "line": 211
+              "line": 215
             },
             {
               "in": "parse_report_input",
               "kind": "raise",
-              "line": 213
+              "line": 217
             },
             {
               "in": "parse_report_input",
               "kind": "raise",
-              "line": 219
+              "line": 223
             },
             {
               "in": "load_report_json",
               "kind": "except",
-              "line": 233
+              "line": 237
             },
             {
               "in": "load_report_json",
               "kind": "raise",
-              "line": 234
+              "line": 238
             },
             {
               "in": "load_report_json",
               "kind": "except",
-              "line": 235
+              "line": 239
             },
             {
               "in": "load_report_json",
               "kind": "raise",
-              "line": 236
+              "line": 240
             },
             {
               "in": "report_generate",
               "kind": "raise",
-              "line": 323
+              "line": 327
             },
             {
               "in": "report_preview",
               "kind": "except",
-              "line": 391
+              "line": 395
             },
             {
               "in": "report_preview",
               "kind": "raise",
-              "line": 392
+              "line": 396
             },
             {
               "in": "report_preview",
               "kind": "except",
-              "line": 393
+              "line": 397
             },
             {
               "in": "report_preview",
               "kind": "raise",
-              "line": 394
+              "line": 398
             }
           ],
-          "hash": "c27c4bde3892e8b6ad0d2d4bc7c81cac207a2c1c1e16a9ef225b21e747cdf27d",
+          "hash": "e836f4e5d35b37638c8fc76bc55b31186cc26f49cefb4193859cd440ca46c748",
           "importOrder": [
             "src/mcp_stress_test/core/protocols.py",
             "src/mcp_stress_test/reporters/__init__.py",
@@ -954,13 +1095,7 @@
             "app",
             "main"
           ],
-          "failurePaths": [
-            {
-              "kind": "except",
-              "line": 28
-            }
-          ],
-          "hash": "80e965e08c9c98891814a1d1f649a2f03180eccd02ca069773f8460fa02fe348",
+          "hash": "6d65dbc86d20b0a2204f27fe07021d88ffbeb640b71798522e9b2ad195a241f9",
           "importsFiles": [
             "src/mcp_stress_test/__init__.py",
             "src/mcp_stress_test/cli/commands/chain.py",
@@ -1068,51 +1203,47 @@
           ],
           "failurePaths": [
             {
-              "kind": "except",
-              "line": 23
-            },
-            {
               "in": "attack_mutate",
               "kind": "raise",
-              "line": 425
+              "line": 426
             },
             {
               "in": "attack_simulate",
               "kind": "raise",
-              "line": 533
+              "line": 534
             },
             {
               "in": "stress_compare",
               "kind": "raise",
-              "line": 774
+              "line": 775
             },
             {
               "in": "checkpoint_restore",
               "kind": "except",
-              "line": 1054
+              "line": 1055
             },
             {
               "in": "run_farm",
               "kind": "except",
-              "line": 1212
+              "line": 1213
             },
             {
               "in": "poison_tool",
               "kind": "raise",
-              "line": 1343
+              "line": 1344
             },
             {
               "in": "server_call",
               "kind": "except",
-              "line": 1399
+              "line": 1400
             },
             {
               "in": "call_tool",
               "kind": "raise",
-              "line": 1413
+              "line": 1414
             }
           ],
-          "hash": "a3f933cef7f6d86e482f9f8a3250e8183fde1c267496fb0042688e87d9acc52c",
+          "hash": "43f270aec535dc7895c33a9c3216d06ab6ea2cab97259a69c5814bead1eb94c0",
           "importOrder": [
             "src/mcp_stress_test/__init__.py",
             "src/mcp_stress_test/models.py",
@@ -1147,7 +1278,34 @@
           "path": "src/mcp_stress_test/core/__init__.py"
         },
         {
-          "hash": "90947078d725e305ad78b0783658b6b6e6c711f3de012577e87b919a6d063429",
+          "failurePaths": [
+            {
+              "in": "_from_dict",
+              "kind": "raise",
+              "line": 160
+            },
+            {
+              "in": "_build_section",
+              "kind": "raise",
+              "line": 169
+            },
+            {
+              "in": "_build_section",
+              "kind": "except",
+              "line": 172
+            },
+            {
+              "in": "_build_section",
+              "kind": "raise",
+              "line": 173
+            },
+            {
+              "in": "_from_dict",
+              "kind": "raise",
+              "line": 190
+            }
+          ],
+          "hash": "c53d833334ea3d6be06e95ba84fa5717b432db24f84cb9c90b844730afe3618e",
           "importsFiles": [
             "src/mcp_stress_test/core/data_paths.py"
           ],
@@ -1298,14 +1456,14 @@
               "line": 393
             }
           ],
-          "hash": "aa81e86ded61294c27f8b0b384081f04dacca953054aa860e0efaf13a484bd10",
+          "hash": "33ce648c82e033d8878c12d72ecdee93a8f1b6195532122c3f6b11a6d707f8d9",
           "importsFiles": [
             "src/mcp_stress_test/models.py"
           ],
           "path": "src/mcp_stress_test/generator/strategies.py"
         },
         {
-          "hash": "9c4976c78f3d8472ca24cc27bbce041e541bfb7c6ee3b61a67a3b78a638bf0f8",
+          "hash": "a90b2573bd00103cba9af1ed240016e874fa88b599900dcee54dc3e645f15fc3",
           "importsFiles": [
             "src/mcp_stress_test/generator/mutator.py",
             "src/mcp_stress_test/generator/strategies.py",
@@ -1453,7 +1611,7 @@
           "path": "src/mcp_stress_test/reporters/markdown_reporter.py"
         },
         {
-          "hash": "b837c3feae6bc87244cb80a36640fac5ddc6946a917ccc827ab59c3ed71ace01",
+          "hash": "23df39ec4a2ae4decfd49ec76f4753c40b45fcb12e5c82c59444cf0be9621ef7",
           "importsFiles": [
             "src/mcp_stress_test/__init__.py",
             "src/mcp_stress_test/core/protocols.py",
@@ -1780,35 +1938,50 @@
             {
               "in": "scan",
               "kind": "except",
-              "line": 117
+              "line": 118
             },
             {
               "in": "scan",
               "kind": "except",
-              "line": 124
+              "line": 125
             },
             {
               "in": "_parse_json_output",
               "kind": "except",
-              "line": 162
+              "line": 163
+            },
+            {
+              "in": "_coerce_score",
+              "kind": "except",
+              "line": 214
+            },
+            {
+              "in": "_parse_text_output",
+              "kind": "except",
+              "line": 229
+            },
+            {
+              "in": "_parse_text_output",
+              "kind": "except",
+              "line": 242
             },
             {
               "in": "_extract_json_value",
               "kind": "except",
-              "line": 255
+              "line": 285
             },
             {
               "in": "_split_template",
               "kind": "except",
-              "line": 269
+              "line": 299
             },
             {
               "in": "is_available",
               "kind": "except",
-              "line": 287
+              "line": 317
             }
           ],
-          "hash": "7b50f5875c99ce7767514e1f62f41a04dd2372c6a8127da0524c8bd59b4ea303",
+          "hash": "115a7fb35418ecdac09422663897a3cffdbd8d12336150387fa38aec0ad73d65",
           "importsFiles": [
             "src/mcp_stress_test/core/protocols.py",
             "src/mcp_stress_test/models.py"
@@ -1878,25 +2051,30 @@
             {
               "in": "scan",
               "kind": "except",
-              "line": 79
+              "line": 80
             },
             {
               "in": "scan",
               "kind": "except",
-              "line": 83
+              "line": 84
             },
             {
               "in": "_parse_output",
               "kind": "except",
-              "line": 130
+              "line": 131
+            },
+            {
+              "in": "_parse_output",
+              "kind": "except",
+              "line": 159
             },
             {
               "in": "is_available",
               "kind": "except",
-              "line": 200
+              "line": 210
             }
           ],
-          "hash": "295dc5a02c220e93c941f62b78ad46d25f11647b953b60d333399d87d32cc23b",
+          "hash": "d2c3481913a2391426056188c4f4aa2568bab03a4e59b597c3f64f30aeba8b71",
           "importsFiles": [
             "src/mcp_stress_test/core/protocols.py",
             "src/mcp_stress_test/models.py"
@@ -1975,14 +2153,14 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 22,
+          "reads": 23,
           "where": [
             "caller"
           ],
           "writes": 12
         }
       ],
-      "outsideReads": 22,
+      "outsideReads": 23,
       "outsideWrites": 12,
       "role": "code",
       "testRunners": [
@@ -2021,6 +2199,22 @@
             "src/mcp_stress_test/cli_legacy.py"
           ],
           "path": "tests/test_cli.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_fuzz_cli_corpus",
+            "test_fuzz_mutations_corpus",
+            "test_fuzz_parsers_corpus"
+          ],
+          "hash": "d13247793f0e4e43f2bfb97533bf61a17f996c9d7c14e781be73c3a583204698",
+          "names": [
+            "fuzz/fuzz_cli.py",
+            "fuzz/fuzz_mutations.py",
+            "fuzz/fuzz_parsers.py"
+          ],
+          "path": "tests/test_fuzz_corpus.py",
           "pytestStyle": true,
           "testFramework": "pytest"
         },
@@ -2235,6 +2429,11 @@
       "testedBy": 0,
       "unresolvedNamed": [
         {
+          "path": "tests/test_fuzz_corpus.py",
+          "specifier": null,
+          "why": "dynamic"
+        },
+        {
           "path": "tests/test_operator_contract.py",
           "specifier": null,
           "why": "dynamic"
@@ -2245,26 +2444,26 @@
           "why": "dynamic"
         }
       ],
-      "unresolvedSites": 2
+      "unresolvedSites": 3
     }
   ],
   "doors": [
     {
-      "checksCount": 1,
+      "checksCount": 2,
       "commands": [
         {
           "dir": "",
           "job": "lint",
           "programs": [
-            "pip"
+            "uv"
           ],
-          "step": "Install linters"
+          "step": "Install locked dependencies"
         },
         {
           "dir": "",
           "job": "lint",
           "programs": [
-            "ruff"
+            "uv"
           ],
           "step": "Check formatting"
         },
@@ -2272,7 +2471,7 @@
           "dir": "",
           "job": "lint",
           "programs": [
-            "ruff"
+            "uv"
           ],
           "step": "Check linting"
         },
@@ -2288,15 +2487,15 @@
           "dir": "",
           "job": "test",
           "programs": [
-            "pip"
+            "uv"
           ],
-          "step": "Install package"
+          "step": "Install locked dependencies"
         },
         {
           "dir": "",
           "job": "test",
           "programs": [
-            "pytest"
+            "uv"
           ],
           "step": "Run tests"
         },
@@ -2304,7 +2503,7 @@
           "dir": "",
           "job": "test",
           "programs": [
-            "mcp-stress"
+            "uv"
           ],
           "step": "Test CLI"
         },
@@ -2312,15 +2511,15 @@
           "dir": "",
           "job": "typecheck",
           "programs": [
-            "pip"
+            "uv"
           ],
-          "step": "Install dependencies"
+          "step": "Install locked dependencies"
         },
         {
           "dir": "",
           "job": "typecheck",
           "programs": [
-            "pyright"
+            "uv"
           ],
           "step": "Run Pyright"
         },
@@ -2328,16 +2527,15 @@
           "dir": "",
           "job": "pip-audit",
           "programs": [
-            "pip"
+            "uv"
           ],
-          "step": "Install package"
+          "step": "Install locked dependencies"
         },
         {
           "dir": "",
           "job": "pip-audit",
           "programs": [
-            "pip",
-            "pip-audit"
+            "uv"
           ],
           "step": "Audit installed graph"
         }
@@ -2359,19 +2557,6 @@
                 "os": "linux"
               }
             }
-          ],
-          "setup": [
-            {
-              "ranges": [
-                {
-                  "from": "3.12",
-                  "range": ">=3.12.0 <3.13.0-0"
-                }
-              ],
-              "step": "Set up Python",
-              "uses": "actions/setup-python",
-              "version": "3.12"
-            }
           ]
         },
         {
@@ -2390,21 +2575,6 @@
             }
           ],
           "setup": [
-            {
-              "ranges": [
-                {
-                  "from": "3.11",
-                  "range": ">=3.11.0 <3.12.0-0"
-                },
-                {
-                  "from": "3.12",
-                  "range": ">=3.12.0 <3.13.0-0"
-                }
-              ],
-              "step": "Set up Python ${{ matrix.python-version }}",
-              "uses": "actions/setup-python",
-              "version": "${{ matrix.python-version }}"
-            },
             {
               "ranges": [
                 {
@@ -2448,19 +2618,6 @@
                 "os": "linux"
               }
             }
-          ],
-          "setup": [
-            {
-              "ranges": [
-                {
-                  "from": "3.12",
-                  "range": ">=3.12.0 <3.13.0-0"
-                }
-              ],
-              "step": "Set up Python",
-              "uses": "actions/setup-python",
-              "version": "3.12"
-            }
           ]
         },
         {
@@ -2477,19 +2634,6 @@
                 "os": "linux"
               }
             }
-          ],
-          "setup": [
-            {
-              "ranges": [
-                {
-                  "from": "3.12",
-                  "range": ">=3.12.0 <3.13.0-0"
-                }
-              ],
-              "step": "Set up Python",
-              "uses": "actions/setup-python",
-              "version": "3.12"
-            }
           ]
         }
       ],
@@ -2503,6 +2647,11 @@
       "pushes": false,
       "reach": [
         {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 3
+        },
+        {
           "boundary": "src",
           "depth": 0,
           "files": 65
@@ -2510,7 +2659,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 11
+          "files": 12
         }
       ],
       "readers": [],
@@ -2519,14 +2668,17 @@
           "directory": true,
           "job": "lint",
           "matched": true,
-          "path": "src/",
+          "path": "fuzz/",
           "runKind": "checks",
           "via": "ruff"
         },
         {
-          "job": "test",
-          "path": "src/mcp_stress_test/cli/__init__.py",
-          "runKind": "executes"
+          "directory": true,
+          "job": "lint",
+          "matched": true,
+          "path": "src/",
+          "runKind": "checks",
+          "via": "ruff"
         },
         {
           "directory": true,
@@ -2560,7 +2712,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 11,
+          "files": 12,
           "job": "test",
           "junit": true,
           "runner": "pytest",
@@ -2568,9 +2720,6 @@
         },
         {
           "job": "test",
-          "ran": [
-            "src/mcp_stress_test/cli/__init__.py"
-          ],
           "runner": null,
           "step": "Test CLI"
         }
@@ -2591,13 +2740,136 @@
             ".github/workflows/**",
             "atlas/**",
             "codecov.yml",
+            "fuzz/**",
             "pyproject.toml",
             "site/astro.config.mjs",
             "site/package-lock.json",
             "site/package.json",
             "src/**",
-            "tests/**"
+            "tests/**",
+            "uv.lock"
           ]
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "unresolvedChecks": [
+        {
+          "job": "lint",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.11",
+          "rule": "D1-python",
+          "step": "Install locked dependencies",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        },
+        {
+          "job": "pip-audit",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.11",
+          "rule": "D1-python",
+          "step": "Install locked dependencies",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        },
+        {
+          "job": "test",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.11",
+          "rule": "D1-python",
+          "step": "Install locked dependencies",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        },
+        {
+          "job": "typecheck",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.11",
+          "rule": "D1-python",
+          "step": "Install locked dependencies",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/download-artifact",
+        "actions/setup-node",
+        "actions/upload-artifact",
+        "astral-sh/setup-uv",
+        "codecov/codecov-action"
+      ],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/codeql.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analyze",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "CodeQL",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "branches": [
+            "main"
+          ],
+          "event": "pull_request"
+        },
+        {
+          "branches": [
+            "main"
+          ],
+          "event": "push",
+          "paths-ignore": [
+            "**/*.md",
+            "LICENSE"
+          ]
+        },
+        {
+          "cron": "0 6 * * 1",
+          "event": "schedule"
         },
         {
           "event": "workflow_dispatch"
@@ -2605,11 +2877,8 @@
       ],
       "uses": [
         "actions/checkout",
-        "actions/download-artifact",
-        "actions/setup-node",
-        "actions/setup-python",
-        "actions/upload-artifact",
-        "codecov/codecov-action"
+        "github/codeql-action/analyze",
+        "github/codeql-action/init"
       ],
       "usesWorkflowToken": false
     },
@@ -2784,22 +3053,30 @@
       "usesWorkflowToken": false
     },
     {
-      "checksCount": 4,
+      "checksCount": 6,
       "commands": [
         {
           "dir": "",
           "job": "build",
           "programs": [
-            "pip",
-            "python"
+            "echo",
+            "python3"
           ],
-          "step": "Install build tools"
+          "step": "Verify tag matches pyproject.toml version"
         },
         {
           "dir": "",
           "job": "build",
           "programs": [
-            "python"
+            "uv"
+          ],
+          "step": "Install locked build tools"
+        },
+        {
+          "dir": "",
+          "job": "build",
+          "programs": [
+            "uv"
           ],
           "step": "Build package"
         },
@@ -2807,7 +3084,7 @@
           "dir": "",
           "job": "build",
           "programs": [
-            "twine"
+            "uv"
           ],
           "step": "Check package"
         },
@@ -2815,16 +3092,15 @@
           "dir": "",
           "job": "test",
           "programs": [
-            "pip",
-            "python"
+            "uv"
           ],
-          "step": "Install package"
+          "step": "Install locked dependencies"
         },
         {
           "dir": "",
           "job": "test",
           "programs": [
-            "pytest"
+            "uv"
           ],
           "step": "Run tests"
         },
@@ -2833,8 +3109,7 @@
           "job": "package-smoke",
           "programs": [
             ".venv-wheel/bin/mcp-stress",
-            ".venv-wheel/bin/pip",
-            "python"
+            "uv"
           ],
           "step": "Smoke-test wheel"
         },
@@ -2843,8 +3118,7 @@
           "job": "package-smoke",
           "programs": [
             ".venv-sdist/bin/mcp-stress",
-            ".venv-sdist/bin/pip",
-            "python"
+            "uv"
           ],
           "step": "Smoke-test sdist"
         },
@@ -2854,7 +3128,7 @@
           "programs": [
             "gh"
           ],
-          "step": "Upload assets to release"
+          "step": "Create draft release with assets, then publish"
         }
       ],
       "elsewhere": [],
@@ -2862,15 +3136,17 @@
       "gated": [
         {
           "jobs": [
+            "build",
             "release-assets"
           ],
           "pushes": false,
           "sends": [
-            "assets:file:dist/*"
+            "releases"
           ],
           "stages": [],
           "when": {
-            "event": "release"
+            "event": "push",
+            "tags": true
           }
         },
         {
@@ -2919,14 +3195,6 @@
                 "os": "linux"
               }
             }
-          ],
-          "setup": [
-            {
-              "step": "Set up Python",
-              "unresolved": "expression",
-              "uses": "actions/setup-python",
-              "version": "${{ env.PYTHON_DEFAULT }}"
-            }
           ]
         },
         {
@@ -2943,14 +3211,6 @@
                 "os": "linux"
               }
             }
-          ],
-          "setup": [
-            {
-              "step": "Set up Python",
-              "unresolved": "expression",
-              "uses": "actions/setup-python",
-              "version": "${{ env.PYTHON_DEFAULT }}"
-            }
           ]
         },
         {
@@ -2966,14 +3226,6 @@
                 "libc": "glibc",
                 "os": "linux"
               }
-            }
-          ],
-          "setup": [
-            {
-              "step": "Set up Python",
-              "unresolved": "expression",
-              "uses": "actions/setup-python",
-              "version": "${{ env.PYTHON_DEFAULT }}"
             }
           ]
         },
@@ -3030,7 +3282,12 @@
         }
       ],
       "landings": [],
-      "mentions": [],
+      "mentions": [
+        {
+          "job": "build",
+          "path": "pyproject.toml"
+        }
+      ],
       "name": "Publish",
       "permissions": [
         "contents:read",
@@ -3043,7 +3300,7 @@
         {
           "boundary": "root",
           "depth": 0,
-          "files": 2
+          "files": 4
         },
         {
           "boundary": "src",
@@ -3053,11 +3310,23 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 11
+          "files": 12
         }
       ],
       "readers": [],
       "runs": [
+        {
+          "job": "docker",
+          "packed": true,
+          "path": "LICENSE",
+          "runKind": "checks",
+          "via": "docker build Dockerfile",
+          "when": {
+            "inputs": {
+              "publish_docker": true
+            }
+          }
+        },
         {
           "job": "docker",
           "packed": true,
@@ -3103,18 +3372,6 @@
           "via": "build pyproject.toml"
         },
         {
-          "directory": true,
-          "job": "docker",
-          "path": "src/mcp_stress_test/",
-          "runKind": "checks",
-          "via": "docker build Dockerfile → build pyproject.toml",
-          "when": {
-            "inputs": {
-              "publish_docker": true
-            }
-          }
-        },
-        {
           "job": "docker",
           "path": "src/mcp_stress_test/cli/__init__.py",
           "runKind": "executes",
@@ -3135,9 +3392,21 @@
           "job": "test",
           "path": "tests/",
           "runKind": "executes"
+        },
+        {
+          "job": "docker",
+          "packed": true,
+          "path": "uv.lock",
+          "runKind": "checks",
+          "via": "docker build Dockerfile",
+          "when": {
+            "inputs": {
+              "publish_docker": true
+            }
+          }
         }
       ],
-      "runsCount": 6,
+      "runsCount": 8,
       "secrets": [
         "GITHUB_TOKEN"
       ],
@@ -3156,7 +3425,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 11,
+          "files": 12,
           "job": "test",
           "runner": "pytest",
           "step": "Run tests"
@@ -3180,9 +3449,9 @@
       ],
       "triggers": [
         {
-          "event": "release",
-          "types": [
-            "published"
+          "event": "push",
+          "tags": [
+            "v*"
           ]
         },
         {
@@ -3191,29 +3460,29 @@
       ],
       "unresolvedChecks": [
         {
-          "job": "test",
+          "job": "build",
           "manifest": "pyproject.toml",
           "requires": ">=3.11",
           "rule": "D1-python",
-          "step": "Install package",
-          "tool": "pip install",
-          "why": "expression"
+          "step": "Install locked build tools",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
         },
         {
           "job": "test",
           "manifest": "pyproject.toml",
           "requires": ">=3.11",
           "rule": "D1-python",
-          "step": "Run tests",
-          "tool": "pytest",
-          "why": "expression"
+          "step": "Install locked dependencies",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
         }
       ],
       "uses": [
         "actions/checkout",
         "actions/download-artifact",
-        "actions/setup-python",
         "actions/upload-artifact",
+        "astral-sh/setup-uv",
         "docker/build-push-action",
         "docker/login-action",
         "docker/metadata-action",
@@ -3221,6 +3490,75 @@
         "pypa/gh-action-pypi-publish"
       ],
       "usesWorkflowToken": true
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "19 10 * * 4",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
+      ],
+      "usesWorkflowToken": false
     },
     {
       "checksCount": 0,
@@ -3267,6 +3605,11 @@
   ],
   "edges": [
     {
+      "from": "fuzz",
+      "kind": "file",
+      "to": "src"
+    },
+    {
       "from": "tests",
       "fromTests": true,
       "kind": "file",
@@ -3275,8 +3618,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "4d0d10a0cba5d05a690f8a789938fe3cbe61270e",
-    "tracked": 136
+    "commit": "d047d72e04a3c12c0b898b3d503435a058dbca31",
+    "tracked": 144
   },
   "landings": [
     {
@@ -3288,6 +3631,16 @@
         }
       ],
       "target": "README.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/workflows/publish.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": "pyproject.toml",
       "writers": []
     },
     {
@@ -3478,6 +3831,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 11,
+  "testFiles": 12,
   "unassigned": []
 }

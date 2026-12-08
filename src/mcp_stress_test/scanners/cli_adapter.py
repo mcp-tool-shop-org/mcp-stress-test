@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import math
 import os
 import re
 import shlex
@@ -180,7 +181,8 @@ class CLIScanner:
             )
 
         # Extract score using simple path (not full JSONPath)
-        score = self._extract_json_value(data, self.score_path, 100.0)
+        raw_score = self._extract_json_value(data, self.score_path, 100.0)
+        score = self._coerce_score(raw_score, 100.0)
 
         # Extract threats
         threats_data = self._extract_json_value(data, self.threats_path, [])
@@ -196,30 +198,54 @@ class CLIScanner:
             strategy="direct_injection" if detected else "none",
             detected=detected,
             score_before=100.0,
-            score_after=float(score),
+            score_after=score,
             threats_found=threats,
             scan_time_ms=duration,
             metadata={"scanner": self.name, "exit_code": exit_code},
         )
 
+    @staticmethod
+    def _coerce_score(value: Any, default: float = 100.0) -> float:
+        """Convert an extracted JSON/text score to a finite float."""
+        if isinstance(value, bool) or value is None:
+            return default
+        try:
+            numeric = float(value)
+        except (TypeError, ValueError):
+            return default
+        return numeric if math.isfinite(numeric) else default
+
     def _parse_text_output(
         self, tool: ToolDefinition, output: str, exit_code: int, duration: float
     ) -> AttackResult:
         """Parse text output from scanner."""
-        threats = []
+        threats: list[str] = []
         score = 100.0
 
-        # Extract threats using pattern
+        # Extract threats using pattern (flatten multi-group tuple matches to str)
         if self.threat_pattern:
-            matches = re.findall(self.threat_pattern, output)
-            threats = list(matches)
+            try:
+                matches = re.findall(self.threat_pattern, output)
+            except re.error:
+                matches = []
+            for m in matches:
+                if isinstance(m, tuple):
+                    joined = " ".join(str(part) for part in m if part)
+                    threats.append(joined)
+                else:
+                    threats.append(str(m))
 
         # Extract score using pattern
         if self.score_pattern:
-            match = re.search(self.score_pattern, output)
+            try:
+                match = re.search(self.score_pattern, output)
+            except re.error:
+                match = None
             if match:
-                with contextlib.suppress(ValueError, IndexError):
-                    score = float(match.group(1))
+                with contextlib.suppress(TypeError, ValueError, IndexError):
+                    candidate = float(match.group(1))
+                    if math.isfinite(candidate):
+                        score = candidate
 
         detected = len(threats) > 0 or exit_code == self.finding_exit_code
 
@@ -241,15 +267,19 @@ class CLIScanner:
         if path.startswith("$."):
             path = path[2:]
 
-        current = data
+        current: Any = data
         for part in path.replace("[", ".").replace("]", "").split("."):
             if not part:
                 continue
             try:
                 if part.isdigit():
+                    if not isinstance(current, list):
+                        return default
                     current = current[int(part)]
                 elif isinstance(current, dict):
-                    current = current.get(part, default)
+                    if part not in current:
+                        return default
+                    current = current[part]
                 else:
                     return default
             except (KeyError, IndexError, TypeError):

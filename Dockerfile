@@ -16,31 +16,34 @@
 # =============================================================================
 
 # -----------------------------------------------------------------------------
+# Stage 0: Locked uv binary
+# -----------------------------------------------------------------------------
+FROM ghcr.io/astral-sh/uv:0.13.7@sha256:96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490 AS uv
+
+# -----------------------------------------------------------------------------
 # Stage 1: Build
 # -----------------------------------------------------------------------------
-FROM python:3.15-slim as builder
+FROM python:3.15-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS builder
+
+COPY --from=uv /uv /bin/uv
 
 WORKDIR /build
 
-# Install build dependencies
-RUN pip install --no-cache-dir build
-
-# Copy source
-COPY pyproject.toml README.md ./
+COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY src/ src/
 
-# Build wheel
-RUN python -m build --wheel
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv
+RUN uv sync --locked --no-dev --no-editable
 
 # -----------------------------------------------------------------------------
 # Stage 2: Runtime
 # -----------------------------------------------------------------------------
-FROM python:3.15-slim as runtime
+FROM python:3.15-slim@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS runtime
 
 # Labels
 LABEL org.opencontainers.image.title="MCP Stress Test"
 LABEL org.opencontainers.image.description="Red team toolkit for stress-testing MCP security scanners"
-LABEL org.opencontainers.image.source="https://github.com/mcp-tool-shop/mcp-stress-test"
+LABEL org.opencontainers.image.source="https://github.com/mcp-tool-shop-org/mcp-stress-test"
 LABEL org.opencontainers.image.licenses="MIT"
 LABEL org.opencontainers.image.vendor="MCP Tool Shop"
 
@@ -50,12 +53,8 @@ RUN groupadd --gid 1000 mcp && \
 
 WORKDIR /app
 
-# Copy wheel from builder
-COPY --from=builder /build/dist/*.whl /tmp/
-
-# Install package
-RUN pip install --no-cache-dir /tmp/*.whl && \
-    rm /tmp/*.whl
+COPY --from=builder /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
 
 # Persistent memory. A named volume mounted here keeps freeze/thaw
 # checkpoints and stress reports after the container exits.
@@ -70,7 +69,7 @@ VOLUME ["/var/lib/mcp-stress"]
 USER mcp
 
 # Set environment
-ENV PYTHONUNBUFFERED=1
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
