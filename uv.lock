@@ -981,7 +981,7 @@ wheels = [
 
 [[package]]
 name = "mcp-stress-test"
-version = "1.0.3"
+version = "1.0.4"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
