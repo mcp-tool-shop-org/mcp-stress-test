@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-08
+
+### Security
+
+- **OpenSSF Scorecard & Best Practices hardening:** Added OpenSSF Scorecard and CodeQL workflows, locked dependencies via `uv.lock`, pinned `pypa/gh-action-pypi-publish` (`v1.14.3`) and GitHub Actions to commit SHAs, hardened `Dockerfile` base image digests, and applied Dependabot security updates.
+- **Workflow permissions & CI fixes:** Set top-level `permissions: {}` with minimal per-job scopes across CI, Pages, and Publish workflows, disabled credential persistence on checkouts, and switched CodeQL to the default security query suite.
+- **Fuzzing & runtime safety:** Added fuzz harnesses (`fuzz/fuzz_cli.py`, `fuzz/fuzz_mutations.py`, `fuzz/fuzz_parsers.py`) and corpus regression tests (`tests/test_fuzz_corpus.py`), plus input/path hardening in config, loader, reporters, and CLI adapters.
+
 ## [1.0.3] - 2026-10-14
 
 ### Security
