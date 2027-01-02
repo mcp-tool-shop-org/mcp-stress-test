@@ -324,9 +324,7 @@ class TestDocsCodeConsistency:
     def test_no_empty_tools_chain_executor_in_docs(self) -> None:
         for path in self._doc_files():
             text = path.read_text(encoding="utf-8")
-            assert "ChainExecutor(scanner=scanner, tools={})" not in text, (
-                f"empty tools in {path}"
-            )
+            assert "ChainExecutor(scanner=scanner, tools={})" not in text, f"empty tools in {path}"
             assert "ChainExecutor(scanner=scanner, tools=tool_dict)" not in text, (
                 f"undefined tool_dict in {path}"
             )
