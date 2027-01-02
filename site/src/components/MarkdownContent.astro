@@ -1,0 +1,9 @@
+---
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+const raw = await Astro.slots.render('default');
+const html = raw.replace(
+  /<table\b[\s\S]*?<\/table>/g,
+  (m) => `<div class="sl-table-scroll" tabindex="0" role="region" aria-label="Scrollable table">${m}</div>`,
+);
+---
+<Default><Fragment set:html={html} /></Default>

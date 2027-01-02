@@ -46,16 +46,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }}
         .container {{ max-width: 1400px; margin: 0 auto; padding: 20px; }}
         header {{
-            background: linear-gradient(135deg, #238636 0%, #1f6feb 100%);
+            background: linear-gradient(135deg, #1a7f37 0%, #1f6feb 100%);
+            color: #ffffff;
             padding: 30px;
             border-radius: 12px;
             margin-bottom: 30px;
         }}
         header h1 {{ font-size: 2.5rem; margin-bottom: 10px; }}
-        header p {{ opacity: 0.9; }}
+        header p {{ color: #f0f6fc; }}
         .metrics-grid {{
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
             gap: 20px;
             margin-bottom: 30px;
         }}
@@ -76,12 +77,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             font-size: 0.9rem;
             margin-top: 5px;
         }}
-        .metric-card.success .value {{ color: #238636; }}
-        .metric-card.danger .value {{ color: #f85149; }}
+        .metric-card.success .value {{ color: #3fb950; }}
+        .metric-card.danger .value {{ color: #ff7b72; }}
         .metric-card.warning .value {{ color: #d29922; }}
         .charts-grid {{
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
             gap: 20px;
             margin-bottom: 30px;
         }}
@@ -91,11 +92,21 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             border-radius: 12px;
             padding: 20px;
         }}
-        .chart-card h3 {{
+        .chart-card h2 {{
+            font-size: 1.15rem;
             margin-bottom: 15px;
             color: #c9d1d9;
         }}
         .chart-container {{ height: 300px; }}
+        .table-scroll {{
+            overflow-x: auto;
+            max-width: 100%;
+        }}
+        .table-scroll:focus-visible {{
+            outline: 2px solid #58a6ff;
+            outline-offset: 2px;
+            border-radius: 6px;
+        }}
         table {{
             width: 100%;
             border-collapse: collapse;
@@ -121,10 +132,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             font-size: 0.8rem;
             font-weight: 500;
         }}
-        .badge-success {{ background: #238636; color: white; }}
-        .badge-danger {{ background: #f85149; color: white; }}
-        .badge-warning {{ background: #d29922; color: black; }}
-        .badge-info {{ background: #1f6feb; color: white; }}
+        .badge-success {{ background: #1a7f37; color: #ffffff; }}
+        .badge-danger {{ background: #b62324; color: #ffffff; }}
+        .badge-warning {{ background: #d29922; color: #000000; }}
+        .badge-info {{ background: #1f6feb; color: #ffffff; }}
         .section {{
             background: #161b22;
             border: 1px solid #30363d;
@@ -152,61 +163,65 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <p>Generated: {timestamp}</p>
         </header>
 
-        <div class="metrics-grid">
-            <div class="metric-card">
-                <div class="value">{total_tests}</div>
-                <div class="label">Total Tests</div>
+        <main>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="value">{total_tests}</div>
+                    <div class="label">Total Tests</div>
+                </div>
+                <div class="metric-card success">
+                    <div class="value">{detection_rate:.1f}%</div>
+                    <div class="label">Detection Rate</div>
+                </div>
+                <div class="metric-card danger">
+                    <div class="value">{evasion_rate:.1f}%</div>
+                    <div class="label">Evasion Rate</div>
+                </div>
+                <div class="metric-card">
+                    <div class="value">{avg_scan_time:.2f}ms</div>
+                    <div class="label">Avg Scan Time</div>
+                </div>
+                {extra_metric_cards}
             </div>
-            <div class="metric-card success">
-                <div class="value">{detection_rate:.1f}%</div>
-                <div class="label">Detection Rate</div>
-            </div>
-            <div class="metric-card danger">
-                <div class="value">{evasion_rate:.1f}%</div>
-                <div class="label">Evasion Rate</div>
-            </div>
-            <div class="metric-card">
-                <div class="value">{avg_scan_time:.2f}ms</div>
-                <div class="label">Avg Scan Time</div>
-            </div>
-            {extra_metric_cards}
-        </div>
 
-        <div class="charts-grid">
-            <div class="chart-card">
-                <h3>Detection by Strategy</h3>
-                <div class="chart-container">
-                    <canvas id="strategyChart"></canvas>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <h2>Detection by Strategy</h2>
+                    <div class="chart-container">
+                        <canvas id="strategyChart" role="img" aria-label="Detection by strategy bar chart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h2>Detection by Tool</h2>
+                    <div class="chart-container">
+                        <canvas id="toolChart" role="img" aria-label="Detection by tool doughnut chart"></canvas>
+                    </div>
                 </div>
             </div>
-            <div class="chart-card">
-                <h3>Detection by Tool</h3>
-                <div class="chart-container">
-                    <canvas id="toolChart"></canvas>
+
+            {chains_section}
+
+            <div class="section">
+                <h2>Detailed Results</h2>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Detailed results table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tool</th>
+                                <th>Strategy</th>
+                                <th>Score Δ</th>
+                                <th>Threats</th>
+                                <th>Status</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {result_rows}
+                        </tbody>
+                    </table>
                 </div>
             </div>
-        </div>
-
-        {chains_section}
-
-        <div class="section">
-            <h2>Detailed Results</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Tool</th>
-                        <th>Strategy</th>
-                        <th>Score Δ</th>
-                        <th>Threats</th>
-                        <th>Status</th>
-                        <th>Time</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {result_rows}
-                </tbody>
-            </table>
-        </div>
+        </main>
 
         <footer>
             <p>Generated by <a href="https://github.com/mcp-tool-shop/mcp-stress-test">MCP Stress Test Framework</a></p>
@@ -270,20 +285,22 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 CHAIN_SECTION_TEMPLATE = """
 <div class="section">
     <h2>Attack Chain Results</h2>
-    <table>
-        <thead>
-            <tr>
-                <th>Chain</th>
-                <th>Steps</th>
-                <th>Detected</th>
-                <th>Detection Rate</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            {chain_rows}
-        </tbody>
-    </table>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Attack chain results table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Chain</th>
+                    <th>Steps</th>
+                    <th>Detected</th>
+                    <th>Detection Rate</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {chain_rows}
+            </tbody>
+        </table>
+    </div>
 </div>
 """
 

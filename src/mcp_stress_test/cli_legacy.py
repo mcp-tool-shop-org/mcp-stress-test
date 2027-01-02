@@ -60,7 +60,7 @@ def patterns() -> None:
 )
 @click.option(
     "--limit",
-    type=int,
+    type=click.IntRange(min=1),
     default=20,
     help="Maximum number of results",
 )
@@ -313,13 +313,13 @@ def tools_list(domain: str | None, json_output: bool) -> None:
 )
 @click.option(
     "--count",
-    type=int,
+    type=click.IntRange(min=1),
     default=10,
     help="Number of test cases to generate",
 )
 @click.option(
     "--output",
-    type=click.Path(),
+    type=click.Path(dir_okay=False),
     help="Output file path (JSON)",
 )
 def generate(
@@ -347,8 +347,9 @@ def generate(
 
     if output:
         output_path = Path(output)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
         output_data = [tc.model_dump(mode="json") for tc in test_cases]
-        output_path.write_text(json.dumps(output_data, indent=2, default=str))
+        output_path.write_text(json.dumps(output_data, indent=2, default=str), encoding="utf-8")
         console.print(f"[cyan]Saved to {output_path}[/cyan]")
     else:
         for tc in test_cases[:5]:
@@ -851,7 +852,7 @@ def stress_compare(tool: str, strategy: str, scanner: str) -> None:
 @click.option(
     "--input",
     "input_file",
-    type=click.Path(exists=True),
+    type=click.Path(exists=True, dir_okay=False),
     required=True,
     help="Input results file (JSON)",
 )
@@ -863,7 +864,7 @@ def stress_compare(tool: str, strategy: str, scanner: str) -> None:
 )
 @click.option(
     "--output",
-    type=click.Path(),
+    type=click.Path(dir_okay=False),
     help="Output file (default: stdout)",
 )
 def stress_report(input_file: str, format: str, output: str | None) -> None:
@@ -920,33 +921,38 @@ def stress_report(input_file: str, format: str, output: str | None) -> None:
     else:  # HTML
         # Simple HTML report
         report = f"""<!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MCP Stress Test Report</title>
     <style>
         body {{ font-family: sans-serif; margin: 40px; }}
         table {{ border-collapse: collapse; width: 100%; }}
         th, td {{ border: 1px solid #ddd; padding: 8px; text-align: left; }}
-        th {{ background-color: #4CAF50; color: white; }}
-        .passed {{ color: green; }}
-        .failed {{ color: red; }}
+        th {{ background-color: #1b5e20; color: #ffffff; }}
+        .passed {{ color: #1b5e20; }}
+        .failed {{ color: #b71c1c; }}
     </style>
 </head>
 <body>
-    <h1>MCP Stress Test Report</h1>
-    <h2>Summary</h2>
-    <ul>
-        <li>Total Tests: {summary.get("total_tests", 0)}</li>
-        <li>Passed: {summary.get("passed", 0)}</li>
-        <li>Failed: {summary.get("failed", 0)}</li>
-        <li>Detection Rate: {summary.get("detection_rate", 0):.1f}%</li>
-    </ul>
+    <main>
+        <h1>MCP Stress Test Report</h1>
+        <h2>Summary</h2>
+        <ul>
+            <li>Total Tests: {summary.get("total_tests", 0)}</li>
+            <li>Passed: {summary.get("passed", 0)}</li>
+            <li>Failed: {summary.get("failed", 0)}</li>
+            <li>Detection Rate: {summary.get("detection_rate", 0):.1f}%</li>
+        </ul>
+    </main>
 </body>
 </html>"""
 
     if output:
         output_path = Path(output)
-        output_path.write_text(report)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(report, encoding="utf-8")
         console.print(f"[green]Report saved to {output_path}[/green]")
     else:
         console.print(report)

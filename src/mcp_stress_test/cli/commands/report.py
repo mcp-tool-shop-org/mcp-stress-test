@@ -231,9 +231,14 @@ def parse_report_input(data: object) -> tuple[list[AttackResult], list[ChainResu
 
 def load_report_json(input_file: str) -> object:
     """Load JSON from an operator-supplied results file."""
+    path = Path(input_file)
+    if path.is_dir():
+        raise click.ClickException(f"Expected a file, not a directory: {input_file}")
     try:
-        with open(input_file, encoding="utf-8") as f:
+        with path.open(encoding="utf-8") as f:
             return json.load(f)
+    except OSError as e:
+        raise click.ClickException(f"Could not read {input_file}: {e}") from e
     except UnicodeDecodeError as e:
         raise click.ClickException(f"Could not decode {input_file} as UTF-8: {e}") from e
     except json.JSONDecodeError as e:
@@ -255,7 +260,7 @@ def report_group() -> None:
     "-i",
     "input_file",
     required=True,
-    type=click.Path(exists=True),
+    type=click.Path(exists=True, dir_okay=False),
     help="Input JSON results file",
 )
 @click.option(
@@ -266,7 +271,7 @@ def report_group() -> None:
     type=click.Choice(["json", "markdown", "html", "sarif"]),
     help="Output format",
 )
-@click.option("--output", "-o", type=click.Path(), help="Output file path")
+@click.option("--output", "-o", type=click.Path(dir_okay=False), help="Output file path")
 @click.option("--include-chains", is_flag=True, help="Include chain results if present")
 @click.option(
     "--fail-under-detection",
@@ -380,7 +385,7 @@ def report_formats() -> None:
     "-i",
     "input_file",
     required=True,
-    type=click.Path(exists=True),
+    type=click.Path(exists=True, dir_okay=False),
     help="Input JSON results file",
 )
 def report_preview(input_file: str) -> None:
@@ -525,8 +530,9 @@ def _render_compare_html(diff: dict) -> str:
 
     return f"""<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><title>MCP Stress Test Comparison</title></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>MCP Stress Test Comparison</title></head>
 <body>
+<main>
 <h1>Report comparison</h1>
 <ul>
 <li>Baseline tests: {diff["baseline_tests"]}</li>
@@ -542,6 +548,7 @@ def _render_compare_html(diff: dict) -> str:
 <h2>Removed evasions</h2>
 <table><thead><tr><th>Tool</th><th>Strategy</th></tr></thead>
 <tbody>{rows(diff["removed_evasions"])}</tbody></table>
+</main>
 </body>
 </html>
 """
@@ -553,13 +560,13 @@ def _render_compare_html(diff: dict) -> str:
     "-i",
     "input_file",
     required=True,
-    type=click.Path(exists=True),
+    type=click.Path(exists=True, dir_okay=False),
     help="Current JSON results file",
 )
 @click.option(
     "--baseline",
     required=True,
-    type=click.Path(exists=True),
+    type=click.Path(exists=True, dir_okay=False),
     help="Previous JSON results file to diff against",
 )
 @click.option(
@@ -570,7 +577,7 @@ def _render_compare_html(diff: dict) -> str:
     type=click.Choice(["json", "markdown", "html"]),
     help="Output format",
 )
-@click.option("--output", "-o", type=click.Path(), help="Output file path")
+@click.option("--output", "-o", type=click.Path(dir_okay=False), help="Output file path")
 def report_compare(
     input_file: str,
     baseline: str,
@@ -598,7 +605,9 @@ def report_compare(
         content = json.dumps(diff, indent=2)
 
     if output:
-        Path(output).write_text(content, encoding="utf-8")
+        output_path = Path(output)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(content, encoding="utf-8")
         console.print(f"[green]Comparison written: {output}[/green]")
     else:
         click.echo(content)

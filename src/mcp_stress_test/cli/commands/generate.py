@@ -41,13 +41,13 @@ _PARADIGM_MAP = {
 )
 @click.option(
     "--count",
-    type=int,
+    type=click.IntRange(min=1),
     default=10,
     help="Number of test cases to generate",
 )
 @click.option(
     "--output",
-    type=click.Path(),
+    type=click.Path(dir_okay=False),
     help="Output file path (JSON)",
 )
 @click.option(
@@ -81,15 +81,16 @@ def generate_cmd(
     if json_output:
         click.echo(json.dumps(output_data, indent=2, default=str))
         if output:
-            Path(output).write_text(
-                json.dumps(output_data, indent=2, default=str), encoding="utf-8"
-            )
+            output_path = Path(output)
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_text(json.dumps(output_data, indent=2, default=str), encoding="utf-8")
         return
 
     console.print(f"\n[green]Generated {len(test_cases)} test cases[/green]\n")
 
     if output:
         output_path = Path(output)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(json.dumps(output_data, indent=2, default=str), encoding="utf-8")
         console.print(f"[cyan]Saved to {output_path}[/cyan]")
     else:
