@@ -1,31 +1,23 @@
-# mcp-stress-test
+# MCP Stress Test
 
-## What This Does (Prototype)
+MCP Stress Test is a Python framework for evaluating security tools for the
+Model Context Protocol (MCP). The Python package is named `mcp-stress-test`
+and requires Python 3.11 or later.
 
-⚠️ **Prototype Status** — Stress testing and performance benchmarking for MCP servers.
+## Project documentation
 
-Generates load, stress-tests MCP servers, and collects performance metrics
-for reliability and scalability analysis.
+- Start with the [README](README.md) for the project overview.
+- The [handbook index](site/src/content/docs/handbook/index.md) links to the
+  published documentation sections. The [reference](site/src/content/docs/handbook/reference.md)
+  covers the CLI and Python API.
+- See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and review guidelines.
 
-## Features
+## Package details
 
-- Load generation
-- Concurrent request simulation
-- Performance metrics
-- Latency analysis
-- Throughput measurement
-- Result reporting
+Check [pyproject.toml](pyproject.toml) for the current version, supported
+Python versions, and project URLs. See the [changelog](CHANGELOG.md) for
+release history.
 
-## Architecture
-
-- Load generator
-- Metrics collector
-- Result analyzer
-- Report generator
-
-## Key Notes
-
-- Prototype testing tool
-- MCP-specific focus
-- Performance-oriented
-- Early-stage implementation
+The [proposed README](PROPOSED_README.md) and [README template](README_TEMPLATE.md)
+are drafts. Use [README.md](README.md) as the project overview when updating
+documentation.
