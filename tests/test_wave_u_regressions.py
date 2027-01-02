@@ -490,9 +490,9 @@ class TestWorkflowSiteAndPackagingContracts:
     def test_starlight_config_and_css_enable_keyboard_table_scrolling(self) -> None:
         astro_cfg = (REPO_ROOT / "site" / "astro.config.mjs").read_text(encoding="utf-8")
         assert "MarkdownContent" in astro_cfg
-        md_comp = (
-            REPO_ROOT / "site" / "src" / "components" / "MarkdownContent.astro"
-        ).read_text(encoding="utf-8")
+        md_comp = (REPO_ROOT / "site" / "src" / "components" / "MarkdownContent.astro").read_text(
+            encoding="utf-8"
+        )
         assert "sl-table-scroll" in md_comp
         assert 'tabindex="0"' in md_comp
 
