@@ -100,7 +100,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 8,
+      "qualifyingSourceCommits": 9,
       "rebaseline": null
     },
     {
@@ -116,7 +116,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 7,
+      "qualifyingSourceCommits": 8,
       "rebaseline": null
     }
   ],
@@ -244,8 +244,8 @@
         "path": "SECURITY.md"
       },
       {
-        "commits": 14,
-        "lines": 452,
+        "commits": 15,
+        "lines": 460,
         "path": "atlas/README.md"
       },
       {
@@ -254,18 +254,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 14,
-        "lines": 1490,
+        "commits": 15,
+        "lines": 1514,
         "path": "atlas/page.json"
       },
       {
-        "commits": 14,
-        "lines": 3698,
+        "commits": 15,
+        "lines": 3797,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 14,
-        "lines": 10352,
+        "commits": 15,
+        "lines": 10540,
         "path": "atlas/structure.json"
       },
       {
@@ -629,8 +629,8 @@
         "path": "src/mcp_stress_test/scanner/comparative.py"
       },
       {
-        "commits": 1,
-        "lines": 287,
+        "commits": 2,
+        "lines": 487,
         "path": "src/mcp_stress_test/scanner/mcp_client.py"
       },
       {
@@ -659,8 +659,8 @@
         "path": "src/mcp_stress_test/scanners/tool_scan.py"
       },
       {
-        "commits": 2,
-        "lines": 117,
+        "commits": 3,
+        "lines": 277,
         "path": "src/mcp_stress_test/servers/base.py"
       },
       {
@@ -730,6 +730,11 @@
       },
       {
         "commits": 1,
+        "lines": 675,
+        "path": "tests/test_wave_au_regressions.py"
+      },
+      {
+        "commits": 1,
         "lines": 516,
         "path": "tests/test_wave_u_regressions.py"
       },
@@ -744,9 +749,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2027-01-02T13:55:15.379Z",
+  "generatedAt": "2027-01-02T14:28:51.667Z",
   "generatedFrom": {
-    "commit": "802639e28e040dca36226d215e2833ea5abac75b"
+    "commit": "4a80c54eac98dea6749275e5a50bd2be9b02f570"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -760,48 +765,48 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 12,
-      "shared": 12,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 12,
-      "shared": 12,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 12,
-      "shared": 12,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 12,
-      "shared": 12,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 12,
-      "shared": 12,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 12,
-      "shared": 12,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 39.25,
+    "appliedChangesetLimit": 39.5,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -810,16 +815,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2027-01-02T08:46:40-05:00",
-    "inScopeFiles": 157,
+    "headDate": "2027-01-02T09:02:39-05:00",
+    "inScopeFiles": 158,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 43,
+    "qualifyingCommits": 44,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-06T13:46:40.000Z",
+    "since": "2026-07-06T14:02:39.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

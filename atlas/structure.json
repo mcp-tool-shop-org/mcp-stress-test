@@ -1942,30 +1942,38 @@
             {
               "in": "scan",
               "kind": "raise",
-              "line": 65
+              "line": 74
             },
             {
               "in": "__init__",
               "kind": "raise",
-              "line": 106
+              "line": 115
             },
             {
               "in": "fan_out",
               "kind": "except",
-              "line": 131
+              "line": 140
             },
             {
               "in": "_get_baseline_fan_out",
               "kind": "except",
-              "line": 146
+              "line": 155
             }
           ],
-          "hash": "92b251eac20f2c5a191e3478c207c93bf7ba004cb1fde3fdcdbc4455454bc0fd",
+          "hash": "760cc29eb47210444e22a3f566bbe712db7a3c3068e442ae82afdd5aa017d037",
+          "importOrder": [
+            "src/mcp_stress_test/core/protocols.py",
+            "src/mcp_stress_test/core/registry.py",
+            "src/mcp_stress_test/models.py",
+            "src/mcp_stress_test/scanners/http.py",
+            "src/mcp_stress_test/scanner/runner.py"
+          ],
           "importsFiles": [
             "src/mcp_stress_test/core/protocols.py",
             "src/mcp_stress_test/core/registry.py",
             "src/mcp_stress_test/models.py",
-            "src/mcp_stress_test/scanner/runner.py"
+            "src/mcp_stress_test/scanner/runner.py",
+            "src/mcp_stress_test/scanners/http.py"
           ],
           "path": "src/mcp_stress_test/scanner/comparative.py"
         },
@@ -2275,30 +2283,30 @@
             {
               "in": "post_tool",
               "kind": "except",
-              "line": 108
+              "line": 127
             },
             {
               "in": "post_tool",
               "kind": "except",
-              "line": 110
+              "line": 129
             },
             {
               "in": "post_tool",
               "kind": "except",
-              "line": 121
+              "line": 142
             },
             {
               "in": "map_scan_result",
               "kind": "except",
-              "line": 133
+              "line": 154
             },
             {
               "in": "map_scan_result",
               "kind": "except",
-              "line": 140
+              "line": 161
             }
           ],
-          "hash": "ce3d063f1e2c693c8736a76ac7fe24650e2b07d50372aea5e1fe23692fe121a8",
+          "hash": "432b903373b4131787a10c5cf619a9a1342b066b9a9cb48d0e2656641f124440",
           "importsFiles": [
             "src/mcp_stress_test/core/protocols.py",
             "src/mcp_stress_test/models.py"
@@ -2453,7 +2461,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 14,
+      "testedBy": 15,
       "unresolvedSites": 0
     },
     {
@@ -2781,7 +2789,7 @@
           "pytestStyle": true
         },
         {
-          "hash": "35adf4f8dc9272a07c3906683782ddaf38b09a97fe53b49889d5ba8052a044ce",
+          "hash": "5eab417eeb8dbeb2d5af792c2a96eb7c11f54fcc948d86e73240ac72f6e06527",
           "importsFiles": [
             "src/mcp_stress_test/models.py",
             "src/mcp_stress_test/scanner/__init__.py",
@@ -2791,6 +2799,21 @@
             "src/mcp_stress_test/servers/domains.py"
           ],
           "path": "tests/test_wave_au_regressions.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "hash": "d188012577c537b45952c3e3e1ac13f7f9098e29a5833115eecb3a9b52413d25",
+          "importsFiles": [
+            "src/mcp_stress_test/core/protocols.py",
+            "src/mcp_stress_test/core/registry.py",
+            "src/mcp_stress_test/models.py",
+            "src/mcp_stress_test/scanner/adapter.py",
+            "src/mcp_stress_test/scanner/comparative.py",
+            "src/mcp_stress_test/scanners/__init__.py",
+            "src/mcp_stress_test/scanners/http.py"
+          ],
+          "path": "tests/test_wave_ax_regressions.py",
           "pytestStyle": true,
           "testFramework": "pytest"
         },
@@ -3104,7 +3127,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 18
+          "files": 19
         }
       ],
       "readers": [],
@@ -3199,7 +3222,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 18,
+          "files": 19,
           "job": "test",
           "junit": true,
           "runner": "pytest",
@@ -3805,7 +3828,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 18
+          "files": 19
         }
       ],
       "readers": [],
@@ -3920,7 +3943,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 18,
+          "files": 19,
           "job": "test",
           "runner": "pytest",
           "step": "Run tests"
@@ -4113,8 +4136,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "802639e28e040dca36226d215e2833ea5abac75b",
-    "tracked": 152
+    "commit": "4a80c54eac98dea6749275e5a50bd2be9b02f570",
+    "tracked": 153
   },
   "landings": [
     {
@@ -4470,6 +4493,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 18,
+  "testFiles": 19,
   "unassigned": []
 }
