@@ -8,7 +8,11 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import hmac
 import json
+import logging
+import os
+import tempfile
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -20,6 +24,45 @@ from mcp_stress_test.models import (
     ScanResult,
     ToolSchema,
 )
+
+logger = logging.getLogger(__name__)
+
+
+def _validate_identifier(value: str, kind: str) -> str:
+    """Reject empty, traversal, or path-separator identifiers."""
+    if (
+        not isinstance(value, str)
+        or not value
+        or "\x00" in value
+        or "/" in value
+        or "\\" in value
+        or ":" in value
+        or value in {".", ".."}
+        or ".." in value
+    ):
+        raise ValueError(f"Invalid {kind}: {value!r}")
+    return value
+
+
+def _atomic_write_text(path: Path, content: str) -> None:
+    """Atomically write UTF-8 text via a sibling temp file and os.replace."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(
+        dir=path.parent,
+        prefix=f".{path.name}.",
+        suffix=".tmp",
+    )
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(content)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            tmp_path.unlink()
+        raise
 
 
 @dataclass
@@ -128,20 +171,27 @@ class LocalFileCheckpointStore:
     def freeze(self, name: str, payload: dict[str, Any]) -> str:
         digest = self.integrity_hash(payload)
         record = {"name": name, "payload": payload, "integrity_hash": digest}
-        self._path(name).write_text(json.dumps(record, default=str), encoding="utf-8")
+        _atomic_write_text(self._path(name), json.dumps(record, default=str))
         return digest
 
     def thaw(self, name: str) -> dict[str, Any]:
         path = self._path(name)
         if not path.exists():
             raise FileNotFoundError(f"frozen window not found: {name}")
-        record = json.loads(path.read_text(encoding="utf-8"))
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"frozen window {name} contains invalid JSON") from exc
+        if not isinstance(record, dict):
+            raise ValueError(f"frozen window {name} has invalid record format")
         payload = record.get("payload")
         if not isinstance(payload, dict):
             raise ValueError(f"frozen window {name} has no payload object")
         expected = record.get("integrity_hash")
+        if not isinstance(expected, str) or not expected:
+            raise ValueError(f"missing integrity hash for window {name}")
         actual = self.integrity_hash(payload)
-        if expected and actual != expected:
+        if not hmac.compare_digest(actual, expected):
             raise ValueError(f"integrity check failed for window {name}")
         return payload
 
@@ -251,10 +301,17 @@ class CheckpointManager:
             session_id: Session identifier. Auto-generated if not provided.
             enable_cwm: Enable context-window-manager integration.
         """
+        if session_id is not None:
+            _validate_identifier(session_id, "session_id")
+            self.session_id = session_id
+        else:
+            self.session_id = self._generate_session_id()
+
         self.storage_dir = Path(storage_dir) if storage_dir else default_checkpoint_dir()
         self.storage_dir.mkdir(parents=True, exist_ok=True)
+        # Verify the session file path stays inside storage_dir.
+        self._session_state_path()
 
-        self.session_id = session_id or self._generate_session_id()
         self.enable_cwm = enable_cwm
 
         local_store = LocalFileCheckpointStore(self.storage_dir / "windows")
@@ -281,19 +338,51 @@ class CheckpointManager:
         timestamp = datetime.now().isoformat()
         return hashlib.sha256(timestamp.encode()).hexdigest()[:12]
 
+    def _safe_storage_path(self, filename: str, *, kind: str, identifier: str) -> Path:
+        """Resolve a filename strictly inside self.storage_dir."""
+        _validate_identifier(identifier, kind)
+        if Path(filename).name != filename:
+            raise ValueError(f"Invalid {kind}: {identifier!r}")
+        base = self.storage_dir.resolve()
+        candidate = (base / filename).resolve()
+        if candidate.parent != base:
+            raise ValueError(f"Invalid {kind}: {identifier!r} escapes storage directory")
+        return candidate
+
+    def _session_state_path(self) -> Path:
+        """Return validated path for the current session state file."""
+        return self._safe_storage_path(
+            f"session_{self.session_id}.json",
+            kind="session_id",
+            identifier=self.session_id,
+        )
+
+    def _checkpoint_path(self, checkpoint_id: str) -> Path:
+        """Return validated path for a checkpoint file."""
+        return self._safe_storage_path(
+            f"{checkpoint_id}.json",
+            kind="checkpoint_id",
+            identifier=checkpoint_id,
+        )
+
     def _load_session_state(self) -> None:
         """Load existing session state if available."""
-        state_file = self.storage_dir / f"session_{self.session_id}.json"
-        if state_file.exists():
-            with open(state_file) as f:
-                data = json.load(f)
-                self._state = SessionState.from_dict(data)
+        state_file = self._session_state_path()
+        if not state_file.exists():
+            return
+        try:
+            data = json.loads(state_file.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                logger.warning("Ignoring non-object session state file: %s", state_file)
+                return
+            self._state = SessionState.from_dict(data)
+        except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+            logger.warning("Ignoring corrupted session state file %s: %s", state_file, exc)
 
     def _save_session_state(self) -> None:
         """Save current session state."""
-        state_file = self.storage_dir / f"session_{self.session_id}.json"
-        with open(state_file, "w") as f:
-            json.dump(self._state.to_dict(), f, indent=2)
+        state_file = self._session_state_path()
+        _atomic_write_text(state_file, json.dumps(self._state.to_dict(), indent=2))
 
     @property
     def state(self) -> SessionState:
@@ -337,10 +426,9 @@ class CheckpointManager:
         except Exception:
             self._integrity_fail += 1
 
-        # Save checkpoint
-        checkpoint_file = self.storage_dir / f"{checkpoint_id}.json"
-        with open(checkpoint_file, "w") as f:
-            json.dump(checkpoint.to_dict(), f, indent=2)
+        # Save checkpoint atomically
+        checkpoint_file = self._checkpoint_path(checkpoint_id)
+        _atomic_write_text(checkpoint_file, json.dumps(checkpoint.to_dict(), indent=2))
 
         # Update session state (ids are unique; never append a duplicate)
         if checkpoint_id not in self._state.checkpoints:
@@ -363,31 +451,50 @@ class CheckpointManager:
 
         Raises:
             FileNotFoundError: If checkpoint doesn't exist.
+            ValueError: If checkpoint_id is invalid or integrity verification fails.
         """
-        checkpoint_file = self.storage_dir / f"{checkpoint_id}.json"
+        checkpoint_file = self._checkpoint_path(checkpoint_id)
 
         if not checkpoint_file.exists():
             raise FileNotFoundError(f"Checkpoint not found: {checkpoint_id}")
 
-        with open(checkpoint_file) as f:
-            data = json.load(f)
-
-        checkpoint = StressCheckpoint.from_dict(data)
-
-        # Restore session state to checkpoint
-        self._state.current_invocation = checkpoint.invocation_count
-
-        window_name = checkpoint.metadata.get("window_name") or f"stress_test_{checkpoint_id}"
         try:
-            self._store.thaw(str(window_name))
+            data = json.loads(checkpoint_file.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                raise ValueError(f"Checkpoint file {checkpoint_id} has invalid format")
+            file_checkpoint = StressCheckpoint.from_dict(data)
+        except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+            self._integrity_fail += 1
+            raise ValueError(f"Corrupted checkpoint file: {checkpoint_id}") from exc
+
+        window_name = file_checkpoint.metadata.get("window_name") or f"stress_test_{checkpoint_id}"
+        try:
+            verified_payload = self._store.thaw(str(window_name))
+            if verified_payload.get("checkpoint_id") != checkpoint_id:
+                raise ValueError(f"Frozen window mismatch for checkpoint: {checkpoint_id}")
+            checkpoint = StressCheckpoint.from_dict(verified_payload)
+            checkpoint.metadata["window_name"] = str(window_name)
+            checkpoint.metadata["integrity_hash"] = self._store.integrity_hash(verified_payload)
             self._successful_rollbacks += 1
             self._integrity_ok += 1
-        except FileNotFoundError:
+        except FileNotFoundError as exc:
+            if (
+                "window_name" in file_checkpoint.metadata
+                or "integrity_hash" in file_checkpoint.metadata
+            ):
+                self._integrity_fail += 1
+                raise ValueError(f"Frozen window missing for checkpoint: {checkpoint_id}") from exc
             # Pre-store checkpoints still restore from the session JSON file.
-            pass
-        except ValueError:
+            checkpoint = file_checkpoint
+        except (KeyError, TypeError, ValueError) as exc:
             self._integrity_fail += 1
-            raise
+            if isinstance(exc, ValueError):
+                raise
+            raise ValueError(f"Invalid frozen checkpoint payload: {checkpoint_id}") from exc
+
+        # Restore and persist session state only after verification succeeds.
+        self._state.current_invocation = checkpoint.invocation_count
+        self._save_session_state()
 
         if self.enable_cwm:
             self._cwm_thaw(checkpoint)
@@ -403,11 +510,19 @@ class CheckpointManager:
         checkpoints = []
 
         for checkpoint_id in self._state.checkpoints:
-            checkpoint_file = self.storage_dir / f"{checkpoint_id}.json"
-            if checkpoint_file.exists():
-                with open(checkpoint_file) as f:
-                    data = json.load(f)
+            try:
+                checkpoint_file = self._checkpoint_path(checkpoint_id)
+            except ValueError:
+                continue
+            if not checkpoint_file.exists():
+                continue
+            try:
+                data = json.loads(checkpoint_file.read_text(encoding="utf-8"))
+                if not isinstance(data, dict):
+                    continue
                 checkpoints.append(StressCheckpoint.from_dict(data))
+            except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError):
+                continue
 
         return sorted(checkpoints, key=lambda c: c.timestamp)
 
@@ -429,7 +544,7 @@ class CheckpointManager:
         Returns:
             True if deleted, False if not found.
         """
-        checkpoint_file = self.storage_dir / f"{checkpoint_id}.json"
+        checkpoint_file = self._checkpoint_path(checkpoint_id)
 
         if checkpoint_file.exists():
             checkpoint_file.unlink()
@@ -475,7 +590,7 @@ class CheckpointManager:
         while True:
             checkpoint_id = f"{prefix}{self._state.checkpoint_seq}"
             self._state.checkpoint_seq += 1
-            checkpoint_file = self.storage_dir / f"{checkpoint_id}.json"
+            checkpoint_file = self._checkpoint_path(checkpoint_id)
             if checkpoint_id not in self._state.checkpoints and not checkpoint_file.exists():
                 return checkpoint_id
 
@@ -527,14 +642,20 @@ class CheckpointManager:
 
         Returns:
             Number of checkpoints deleted.
+
+        Raises:
+            ValueError: If keep_latest is negative.
         """
+        if keep_latest < 0:
+            raise ValueError(f"keep_latest must be non-negative, got {keep_latest}")
+
         checkpoints = self.list_checkpoints()
 
         if len(checkpoints) <= keep_latest:
             return 0
 
-        # Delete oldest checkpoints
-        to_delete = checkpoints[:-keep_latest]
+        # Delete oldest checkpoints (or all when keep_latest == 0)
+        to_delete = checkpoints if keep_latest == 0 else checkpoints[:-keep_latest]
         deleted = 0
 
         for cp in to_delete:
