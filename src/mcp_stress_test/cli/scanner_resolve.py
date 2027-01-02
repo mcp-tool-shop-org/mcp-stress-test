@@ -58,7 +58,7 @@ def _scanner_binary_name(scanner: Any) -> str:
     split_template = getattr(scanner, "_split_template", None)
     if callable(split_template):
         argv = split_template()
-        if argv:
+        if isinstance(argv, (list, tuple)) and argv:
             return str(argv[0])
     command = getattr(scanner, "command", None)
     if command:
