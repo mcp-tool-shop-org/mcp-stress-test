@@ -89,6 +89,30 @@ class HttpScanTransport:
     threats_path: str = "$.threats"
     unix_socket: str | None = None
     transport: Any = None
+    _client: Any = field(default=None, init=False, repr=False)
+
+    def _get_client(self, httpx: Any) -> Any:
+        if self._client is None or getattr(self._client, "is_closed", False):
+            client_kwargs: dict[str, Any] = {"timeout": self.timeout_seconds}
+            if self.transport is not None:
+                client_kwargs["transport"] = self.transport
+            elif self.unix_socket:
+                client_kwargs["transport"] = httpx.HTTPTransport(uds=self.unix_socket)
+            self._client = httpx.Client(**client_kwargs)
+        return self._client
+
+    def close(self) -> None:
+        """Close the pooled httpx.Client when this transport owns it."""
+        client = self._client
+        self._client = None
+        if client is not None and self.transport is None:
+            client.close()
+
+    def __enter__(self) -> HttpScanTransport:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
 
     def post_tool(self, tool: ToolDefinition) -> tuple[dict[str, Any] | None, str | None, float]:
         """POST tool JSON. Return (body, error, duration_ms)."""
@@ -97,25 +121,22 @@ class HttpScanTransport:
         if httpx is None:
             return None, "httpx is not installed", (time.perf_counter() - start) * 1000
         payload = tool.model_dump(mode="json")
-        client_kwargs: dict[str, Any] = {"timeout": self.timeout_seconds}
-        if self.transport is not None:
-            client_kwargs["transport"] = self.transport
-        elif self.unix_socket:
-            client_kwargs["transport"] = httpx.HTTPTransport(uds=self.unix_socket)
+        client = self._get_client(httpx)
         try:
-            with httpx.Client(**client_kwargs) as client:
-                response = client.post(self.url, json=payload, headers=self.headers or None)
+            response = client.post(self.url, json=payload, headers=self.headers or None)
         except httpx.TimeoutException:
             return None, "timeout", self.timeout_seconds * 1000
         except httpx.HTTPError as exc:
             return None, f"transport error: {exc}", (time.perf_counter() - start) * 1000
         duration = (time.perf_counter() - start) * 1000
-        if response.status_code >= 400:
-            return (
-                None,
-                f"HTTP {response.status_code}: {(response.text or '')[:500]}",
-                duration,
+        if response.status_code < 200 or response.status_code >= 300:
+            location = response.headers.get("location")
+            detail = (
+                f"redirect to {location}"
+                if 300 <= response.status_code < 400 and location
+                else (response.text or "")[:500]
             )
+            return None, f"HTTP {response.status_code}: {detail}", duration
         try:
             data = response.json()
         except Exception:
@@ -165,25 +186,41 @@ class HttpScanner:
     unix_socket: str | None = None
     scanner_name: str = "http"
     transport: Any = None
+    _scan_transport: HttpScanTransport | None = field(default=None, init=False, repr=False)
 
     @property
     def name(self) -> str:
         return self.scanner_name
 
     def _transport(self) -> HttpScanTransport:
-        return HttpScanTransport(
-            url=self.url,
-            headers=self.headers,
-            timeout_seconds=self.timeout_seconds,
-            score_path=self.score_path,
-            threats_path=self.threats_path,
-            unix_socket=self.unix_socket,
-            transport=self.transport,
-        )
+        if self._scan_transport is None:
+            self._scan_transport = HttpScanTransport(
+                url=self.url,
+                headers=self.headers,
+                timeout_seconds=self.timeout_seconds,
+                score_path=self.score_path,
+                threats_path=self.threats_path,
+                unix_socket=self.unix_socket,
+                transport=self.transport,
+            )
+        return self._scan_transport
+
+    def close(self) -> None:
+        """Close the underlying pooled HTTP transport, if initialized."""
+        if self._scan_transport is not None:
+            self._scan_transport.close()
+            self._scan_transport = None
+
+    def __enter__(self) -> HttpScanner:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
 
     def scan_to_result(self, tool: ToolDefinition) -> ScanResult:
         """Map the JSON body onto ScanResult (used by ScannerAdapter)."""
-        data, error, duration = self._transport().post_tool(tool)
+        transport = self._transport()
+        data, error, duration = transport.post_tool(tool)
         if error or data is None:
             return ScanResult(
                 tool_name=tool.name,
@@ -195,7 +232,7 @@ class HttpScanner:
                 scan_duration_ms=duration,
                 error=error or "empty response",
             )
-        return self._transport().map_scan_result(tool.name, data, duration)
+        return transport.map_scan_result(tool.name, data, duration)
 
     def scan(self, tool: ToolDefinition) -> AttackResult:
         """Scanner protocol: AttackResult, with scanner_error on transport failure."""

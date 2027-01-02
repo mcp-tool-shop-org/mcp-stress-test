@@ -8,19 +8,28 @@ from typing import Any
 from mcp_stress_test.core.protocols import AttackResult, Scanner
 from mcp_stress_test.core.registry import PluginRegistry
 from mcp_stress_test.models import ScanComparison, ScanResult, ToolSchema
+from mcp_stress_test.scanners.http import score_to_grade
 
 
 def _to_scan_result(result: AttackResult) -> ScanResult:
-    error = result.metadata.get("error") if result.metadata else None
-    error_s = error if isinstance(error, str) else None
+    metadata = result.metadata or {}
+    error = metadata.get("error")
+    error_s = error if isinstance(error, str) and error else None
+    raw_grade = metadata.get("grade")
+    if error_s:
+        grade = "ERR"
+    elif isinstance(raw_grade, str) and raw_grade.strip():
+        grade = raw_grade.strip()
+    else:
+        grade = score_to_grade(result.score_after)
     return ScanResult(
         tool_name=result.tool_name,
         score=result.score_after,
-        grade="ERR" if error_s else ("F" if result.detected else "A"),
+        grade=grade,
         threats_detected=list(result.threats_found),
         scan_duration_ms=result.scan_time_ms,
         error=error_s,
-        scanner_version=str((result.metadata or {}).get("scanner") or ""),
+        scanner_version=str(metadata.get("scanner") or ""),
     )
 
 
