@@ -45,7 +45,7 @@
           "path": ".github/issue_bodies/005-p2-performance-regression-suite.md"
         },
         {
-          "hash": "11153d82ffae3cd51e90e9e9462006ce73ab6140a60d5de37ddca2cbb5d4f5d6",
+          "hash": "27af34fc6eeaa68e5a12d749ef5d10e6b31885a6e473756e707c153362d693f7",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -189,6 +189,10 @@
       "entryPoints": [],
       "externals": 0,
       "files": [
+        {
+          "hash": "caf6eb0f36baeecaeee578f39e26006071d525624597210f5a81f8e58a5ff345",
+          "path": ".dockerignore"
+        },
         {
           "hash": "d44aaf2933d74d04ab09e5c7dea141924616fe6637b147b85852713a868d228b",
           "path": ".gitignore"
@@ -2313,6 +2317,16 @@
         },
         {
           "exports": [
+            "test_ci_builds_and_smoke_tests_docker_image_without_pushing",
+            "test_ci_triggers_on_docker_files_and_tests_dockerfile_python_version",
+            "test_dockerignore_uses_allowlist_matching_dockerfile_copies"
+          ],
+          "hash": "a6ec66513bb87e116703f3ecf35951b88ffdd7cd7a389bab1bb94977c2ecd40e",
+          "path": "tests/test_docker_ci_contract.py",
+          "pytestStyle": true
+        },
+        {
+          "exports": [
             "test_fuzz_cli_corpus",
             "test_fuzz_mutations_corpus",
             "test_fuzz_parsers_corpus"
@@ -2528,7 +2542,7 @@
           "exports": [
             "ollama_offline"
           ],
-          "hash": "c59dac906700227f3026a1c7610b914ffa7a12020bf46e4aa597c60d619f773c",
+          "hash": "8719f7e3d24c6970578e4ae6b83942e2d141c3e78446d2dc86edb378e23815b6",
           "importOrder": [
             "src/mcp_stress_test/__init__.py",
             "src/mcp_stress_test/cli/commands/report.py",
@@ -2594,7 +2608,7 @@
   ],
   "doors": [
     {
-      "checksCount": 2,
+      "checksCount": 6,
       "commands": [
         {
           "dir": "",
@@ -2683,6 +2697,15 @@
             "uv"
           ],
           "step": "Audit installed graph"
+        },
+        {
+          "dir": "",
+          "job": "docker",
+          "programs": [
+            "docker",
+            "test"
+          ],
+          "step": "Smoke-test container"
         }
       ],
       "elsewhere": [],
@@ -2780,6 +2803,22 @@
               }
             }
           ]
+        },
+        {
+          "basis": "declared",
+          "name": "docker",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
         }
       ],
       "landings": [],
@@ -2797,6 +2836,11 @@
           "files": 3
         },
         {
+          "boundary": "root",
+          "depth": 0,
+          "files": 4
+        },
+        {
           "boundary": "src",
           "depth": 0,
           "files": 65
@@ -2804,11 +2848,25 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 14
+          "files": 15
         }
       ],
       "readers": [],
       "runs": [
+        {
+          "job": "docker",
+          "packed": true,
+          "path": "LICENSE",
+          "runKind": "checks",
+          "via": "docker build Dockerfile"
+        },
+        {
+          "job": "docker",
+          "packed": true,
+          "path": "README.md",
+          "runKind": "checks",
+          "via": "docker build Dockerfile"
+        },
         {
           "directory": true,
           "job": "lint",
@@ -2818,12 +2876,33 @@
           "via": "ruff"
         },
         {
+          "job": "docker",
+          "packed": true,
+          "path": "pyproject.toml",
+          "runKind": "checks",
+          "via": "docker build Dockerfile"
+        },
+        {
+          "directory": true,
+          "job": "docker",
+          "packed": true,
+          "path": "src/",
+          "runKind": "checks",
+          "via": "docker build Dockerfile"
+        },
+        {
           "directory": true,
           "job": "lint",
           "matched": true,
           "path": "src/",
           "runKind": "checks",
           "via": "ruff"
+        },
+        {
+          "job": "docker",
+          "path": "src/mcp_stress_test/cli/__init__.py",
+          "runKind": "executes",
+          "via": "docker build Dockerfile"
         },
         {
           "directory": true,
@@ -2838,9 +2917,16 @@
           "job": "test",
           "path": "tests/",
           "runKind": "executes"
+        },
+        {
+          "job": "docker",
+          "packed": true,
+          "path": "uv.lock",
+          "runKind": "checks",
+          "via": "docker build Dockerfile"
         }
       ],
-      "runsCount": 3,
+      "runsCount": 8,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -2857,7 +2943,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 14,
+          "files": 15,
           "job": "test",
           "junit": true,
           "runner": "pytest",
@@ -2867,6 +2953,11 @@
           "job": "test",
           "runner": null,
           "step": "Test CLI"
+        },
+        {
+          "job": "docker",
+          "runner": null,
+          "step": "Smoke-test container"
         }
       ],
       "triggers": [
@@ -2882,7 +2973,9 @@
           ],
           "event": "push",
           "paths": [
+            ".dockerignore",
             ".github/workflows/**",
+            "Dockerfile",
             "atlas/**",
             "codecov.yml",
             "fuzz/**",
@@ -2943,7 +3036,9 @@
         "actions/setup-node",
         "actions/upload-artifact",
         "astral-sh/setup-uv",
-        "codecov/codecov-action"
+        "codecov/codecov-action",
+        "docker/build-push-action",
+        "docker/setup-buildx-action"
       ],
       "usesWorkflowToken": false
     },
@@ -3454,7 +3549,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 14
+          "files": 15
         }
       ],
       "readers": [],
@@ -3569,7 +3664,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 14,
+          "files": 15,
           "job": "test",
           "runner": "pytest",
           "step": "Run tests"
@@ -3762,10 +3857,40 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "601aff862fdf772335deeae0debcc918c5b6eaae",
-    "tracked": 147
+    "commit": "58d4d5a0092d8d7756a79083262224fdcd9ffb8b",
+    "tracked": 149
   },
   "landings": [
+    {
+      "readers": [
+        {
+          "by": "tests/test_docker_ci_contract.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
+          "by": "tests/test_docker_ci_contract.py",
+          "call": "read_text",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": ".dockerignore",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/test_docker_ci_contract.py",
+          "call": "read_text",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": ".github/workflows/ci.yml",
+      "writers": []
+    },
     {
       "readers": [
         {
@@ -3776,6 +3901,24 @@
         }
       ],
       "target": ".github/workflows/pages.yml",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/test_docker_ci_contract.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
+          "by": "tests/test_docker_ci_contract.py",
+          "call": "read_text",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "Dockerfile",
       "writers": []
     },
     {
@@ -4071,6 +4214,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 14,
+  "testFiles": 15,
   "unassigned": []
 }

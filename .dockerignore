@@ -1,0 +1,16 @@
+# Ignore everything by default, then allow only files copied by Dockerfile.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!src/
+!src/**
+
+# Exclude local Python/OS artifacts inside src/
+**/__pycache__
+**/*.py[cod]
+**/*.pyo
+**/*.pyd
+**/*.so
+**/.DS_Store

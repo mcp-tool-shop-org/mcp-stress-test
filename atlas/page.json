@@ -22,75 +22,104 @@
       "importedBy": [],
       "importedByTests": [],
       "kind": "part",
+      "name": "root",
+      "partLabel": "the repository root"
+    },
+    {
+      "doors": 2,
+      "importedBy": [],
+      "importedByTests": [],
+      "kind": "part",
       "name": "tests",
       "partLabel": "tests"
     }
   ],
   "changes": {
     "fileCounts": {
-      "added": 3,
+      "added": 2,
       "assigned": 0,
-      "changed": 20,
+      "changed": 2,
       "moved": 0,
-      "parts": 5,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "landing",
-        "sentence": ".github/workflows/pages.yml is now read by tests/test_wave_u_regressions.py.",
+        "kind": "door",
+        "sentence": "CI's push trigger now also names `.dockerignore` and `Dockerfile`.",
         "subjects": [
-          ".github/workflows/pages.yml",
-          "tests/test_wave_u_regressions.py"
+          ".github/workflows/ci.yml"
         ]
       },
       {
-        "kind": "landing",
-        "sentence": "pyproject.toml is now also read by tests/test_wave_u_regressions.py.",
+        "kind": "door",
+        "sentence": "CI now also runs src/mcp_stress_test/cli/__init__.py.",
         "subjects": [
+          ".github/workflows/ci.yml",
+          "src/mcp_stress_test/cli/__init__.py"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also checks LICENSE, README.md, pyproject.toml and 1 more.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "LICENSE",
+          "README.md",
           "pyproject.toml",
-          "tests/test_wave_u_regressions.py"
+          "uv.lock"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "site/astro.config.mjs is now read by tests/test_wave_u_regressions.py.",
+        "sentence": ".dockerignore is now read by tests/test_docker_ci_contract.py.",
         "subjects": [
-          "site/astro.config.mjs",
-          "tests/test_wave_u_regressions.py"
+          ".dockerignore",
+          "tests/test_docker_ci_contract.py"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "And 2 more new writers and readers of places.",
-        "subjects": []
+        "sentence": ".github/workflows/ci.yml is now read by tests/test_docker_ci_contract.py.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "tests/test_docker_ci_contract.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "Dockerfile is now read by tests/test_docker_ci_contract.py.",
+        "subjects": [
+          "Dockerfile",
+          "tests/test_docker_ci_contract.py"
+        ]
       },
       {
         "kind": "counts",
-        "sentence": "3 files added and 20 changed content, across 5 parts.",
+        "sentence": "2 files added and 2 changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "ce43fce31f72f716611f56892bcc4ccd95bbd0d8",
-      "generatedAt": "2027-01-02T01:55:52.665Z"
+      "commit": "601aff862fdf772335deeae0debcc918c5b6eaae",
+      "generatedAt": "2027-01-02T07:56:26.072Z"
     },
     "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
-    "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "601aff862fdf772335deeae0debcc918c5b6eaae",
+  "commit": "58d4d5a0092d8d7756a79083262224fdcd9ffb8b",
   "defaultBranch": "main",
-  "derived": "7 parts, mostly Python (82 files), Astro (2), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 6 doors; CI and Publish each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.",
+  "derived": "7 parts, mostly Python (83 files), Astro (2), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 6 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.",
   "doors": [
     {
       "checks": [
-        "fuzz/",
-        "src/"
+        "src/",
+        "fuzz/"
       ],
       "checksCount": 2,
       "checksMore": 0,
@@ -98,12 +127,23 @@
       "id": ".github/workflows/ci.yml",
       "landings": [],
       "name": "CI",
+      "packs": [
+        "LICENSE",
+        "README.md",
+        "pyproject.toml",
+        "uv.lock"
+      ],
       "pushes": false,
       "reach": [
         {
           "boundary": "fuzz",
           "depth": 0,
           "files": 3
+        },
+        {
+          "boundary": "root",
+          "depth": 0,
+          "files": 4
         },
         {
           "boundary": "src",
@@ -113,13 +153,14 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 14
+          "files": 15
         }
       ],
       "runs": [
+        "src/mcp_stress_test/cli/__init__.py",
         "tests/"
       ],
-      "runsCount": 1,
+      "runsCount": 2,
       "runsMore": 0,
       "sends": [
         "uploads coverage to Codecov"
@@ -127,7 +168,7 @@
       "stages": [],
       "triggers": [
         "on a pull request to main",
-        "on a push to main touching 11 paths",
+        "on a push to main touching 13 paths",
         "or by hand"
       ]
     },
@@ -173,7 +214,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 14
+          "files": 15
         }
       ],
       "runs": [
@@ -311,12 +352,12 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2027-01-02T07:56:26.072Z",
+  "generatedAt": "2027-01-02T12:25:44.397Z",
   "limits": [
     "3 imports could not be resolved: `tests/test_fuzz_corpus.py` imports a path built at run time; `tests/test_operator_contract.py` imports a path built at run time, twice.",
     "3 writes and 7 reads use paths built at run time and are not named here.",
     "9 writes and 22 reads go to a path their caller passes, not to this repository.",
-    "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
+    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
@@ -332,17 +373,17 @@
   "readers": [],
   "repo": "mcp-tool-shop-org/mcp-stress-test",
   "sequences": [],
-  "startDoor": "pyproject.toml#mcp-stress",
+  "startDoor": ".github/workflows/ci.yml",
   "startHere": [
+    ".github/workflows/ci.yml",
     "src/mcp_stress_test/cli/__init__.py",
     "src/mcp_stress_test/cli/main.py",
     "src/mcp_stress_test/__init__.py",
     "src/mcp_stress_test/models.py"
   ],
-  "startReason": "This path follows mcp-stress (a command people run) from its entry, since CI runs only tests and checks.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 14,
+  "testFiles": 15,
   "testedBy": {
     "site": 0,
     "src": 11
