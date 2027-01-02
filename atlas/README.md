@@ -1,20 +1,14 @@
 # mcp-stress-test: how it works
 
-Mapped at 2027-01-02 from commit 58d4d5a by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 693931c by Atlas 1.28.0.
 
 ## What this is
 
 7 parts, mostly Python (83 files), Astro (2), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 6 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.
 
-## What changed since 2027-01-02 (601aff8)
+## What changed since 2027-01-02 (58d4d5a)
 
-- CI's push trigger now also names `.dockerignore` and `Dockerfile`.
-- CI now also runs src/mcp_stress_test/cli/__init__.py.
-- CI now also checks LICENSE, README.md, pyproject.toml and 1 more.
-- .dockerignore is now read by tests/test_docker_ci_contract.py.
-- .github/workflows/ci.yml is now read by tests/test_docker_ci_contract.py.
-- Dockerfile is now read by tests/test_docker_ci_contract.py.
-- 2 files added and 2 changed content, across 3 parts.
+Nothing structural changed since 2027-01-02; 1 file changed content.
 
 ## What comes in
 
@@ -56,7 +50,7 @@ CI writes nothing this map can see.
 
 No two source files changed together often enough to name.
 
-Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits.
+Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
@@ -76,7 +70,7 @@ Nothing in this repository writes to a tracked place this map can see.
 
 ## Hand-authored
 
-People write .github/, docs/ and the repository root; 3 writes with paths built at run time may land here.
+People write .github/, docs/ and the repository root. Nothing in this repository writes to them.
 
 ## Where to start
 
@@ -87,8 +81,8 @@ Read those in order to follow one pull request end to end.
 ## What this map cannot see
 
 - 3 imports could not be resolved: `tests/test_fuzz_corpus.py` imports a path built at run time; `tests/test_operator_contract.py` imports a path built at run time, twice.
-- 3 writes and 7 reads use paths built at run time and are not named here.
-- 9 writes and 22 reads go to a path their caller passes, not to this repository.
-- Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
+- 7 reads use paths built at run time and are not named here.
+- 10 writes and 22 reads go to a path their caller passes, not to this repository.
+- Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

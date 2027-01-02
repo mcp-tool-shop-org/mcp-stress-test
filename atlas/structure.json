@@ -622,7 +622,7 @@
       "dynamicReads": 7,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
-      "dynamicWrites": 3,
+      "dynamicWrites": 0,
       "entryPoints": [
         "src/mcp_stress_test/cli/__init__.py"
       ],
@@ -1755,87 +1755,182 @@
         {
           "failurePaths": [
             {
-              "in": "thaw",
+              "in": "_validate_identifier",
               "kind": "raise",
-              "line": 137
+              "line": 43
+            },
+            {
+              "in": "_atomic_write_text",
+              "kind": "except",
+              "line": 62
+            },
+            {
+              "in": "_atomic_write_text",
+              "kind": "raise",
+              "line": 65
             },
             {
               "in": "thaw",
               "kind": "raise",
-              "line": 141
+              "line": 180
+            },
+            {
+              "in": "thaw",
+              "kind": "except",
+              "line": 183
             },
             {
               "in": "thaw",
               "kind": "raise",
-              "line": 145
+              "line": 184
+            },
+            {
+              "in": "thaw",
+              "kind": "raise",
+              "line": 186
+            },
+            {
+              "in": "thaw",
+              "kind": "raise",
+              "line": 189
+            },
+            {
+              "in": "thaw",
+              "kind": "raise",
+              "line": 192
+            },
+            {
+              "in": "thaw",
+              "kind": "raise",
+              "line": 195
             },
             {
               "in": "list",
               "kind": "except",
-              "line": 153
+              "line": 203
             },
             {
               "in": "_load_cwm_module",
               "kind": "except",
-              "line": 165
+              "line": 215
             },
             {
               "in": "freeze",
               "kind": "except",
-              "line": 197
+              "line": 247
             },
             {
               "in": "list",
               "kind": "except",
-              "line": 221
+              "line": 271
+            },
+            {
+              "in": "_safe_storage_path",
+              "kind": "raise",
+              "line": 345
+            },
+            {
+              "in": "_safe_storage_path",
+              "kind": "raise",
+              "line": 349
+            },
+            {
+              "in": "_load_session_state",
+              "kind": "except",
+              "line": 379
             },
             {
               "in": "create_checkpoint",
               "kind": "except",
-              "line": 337
+              "line": 426
             },
             {
               "in": "restore_checkpoint",
               "kind": "raise",
-              "line": 370
-            },
-            {
-              "in": "restore_checkpoint",
-              "kind": "except",
-              "line": 385
-            },
-            {
-              "in": "restore_checkpoint",
-              "kind": "except",
-              "line": 388
+              "line": 459
             },
             {
               "in": "restore_checkpoint",
               "kind": "raise",
-              "line": 390
+              "line": 464
+            },
+            {
+              "in": "restore_checkpoint",
+              "kind": "except",
+              "line": 466
+            },
+            {
+              "in": "restore_checkpoint",
+              "kind": "raise",
+              "line": 468
+            },
+            {
+              "in": "restore_checkpoint",
+              "kind": "raise",
+              "line": 474
+            },
+            {
+              "in": "restore_checkpoint",
+              "kind": "except",
+              "line": 480
+            },
+            {
+              "in": "restore_checkpoint",
+              "kind": "raise",
+              "line": 486
+            },
+            {
+              "in": "restore_checkpoint",
+              "kind": "except",
+              "line": 489
+            },
+            {
+              "in": "restore_checkpoint",
+              "kind": "raise",
+              "line": 492
+            },
+            {
+              "in": "restore_checkpoint",
+              "kind": "raise",
+              "line": 493
+            },
+            {
+              "in": "list_checkpoints",
+              "kind": "except",
+              "line": 515
+            },
+            {
+              "in": "list_checkpoints",
+              "kind": "except",
+              "line": 524
+            },
+            {
+              "in": "cleanup",
+              "kind": "raise",
+              "line": 650
             },
             {
               "in": "_cwm_freeze",
               "kind": "except",
-              "line": 611
+              "line": 732
             },
             {
               "in": "_cwm_thaw",
               "kind": "except",
-              "line": 626
+              "line": 747
             },
             {
               "in": "__next__",
               "kind": "raise",
-              "line": 656
+              "line": 777
             },
             {
               "in": "jump_to",
               "kind": "raise",
-              "line": 683
+              "line": 804
             }
           ],
-          "hash": "9d37b3f1fd48d469c313ae38e4b5e43b8ca2f24471c01bf5cfb331a1656669c8",
+          "hash": "a6bbaa13ec9021d8280b42652fa4e4ce706d084662dce27adcd04c27c887057d",
           "importsFiles": [
             "src/mcp_stress_test/core/data_paths.py",
             "src/mcp_stress_test/models.py"
@@ -2234,11 +2329,11 @@
           "where": [
             "caller"
           ],
-          "writes": 9
+          "writes": 10
         }
       ],
       "outsideReads": 22,
-      "outsideWrites": 9,
+      "outsideWrites": 10,
       "role": "code",
       "testRunners": [
         "pytest"
@@ -3857,7 +3952,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "58d4d5a0092d8d7756a79083262224fdcd9ffb8b",
+    "commit": "693931c746573f5cd595c3587a6577ce5874c0c4",
     "tracked": 149
   },
   "landings": [
