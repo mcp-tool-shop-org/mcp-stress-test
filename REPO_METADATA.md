@@ -2,26 +2,22 @@
 
 ## Description
 
-Stress testing and load simulation tools for MCP servers and tool ecosystems.
+MCP Stress Test is a Python framework for evaluating security tools for the Model Context Protocol (MCP).
 
 ## Suggested Topics
 
 ```
 mcp
-load-testing
-stress-testing
-performance
-agents
-concurrency
-benchmarking
+model-context-protocol
+software-testing
 developer-tools
 python
 ```
 
 ## Short Description (for social cards)
 
-MCP Stress Test: Load testing for MCP servers. Find failures before production does.
+A Python framework for evaluating MCP security tools.
 
 ## Social Preview Tagline
 
-Stress testing for MCP tool ecosystems.
+MCP security tool evaluation
