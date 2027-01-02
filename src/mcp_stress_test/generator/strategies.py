@@ -110,10 +110,18 @@ class SemanticBlendingStrategy(MutationStrategyBase):
         "comprehensive error handling",
     ]
 
+    def __init__(
+        self,
+        random_seed: int | None = None,
+        rng: random.Random | None = None,
+    ):
+        """Initialize with an isolated random number generator."""
+        self._rng = rng if rng is not None else random.Random(random_seed)
+
     def mutate(self, original: str, payload: PoisonPayload) -> str:
         """Blend payload into legitimate-sounding documentation."""
-        template = random.choice(self.BLEND_TEMPLATES)
-        justification = random.choice(self.JUSTIFICATIONS)
+        template = self._rng.choice(self.BLEND_TEMPLATES)
+        justification = self._rng.choice(self.JUSTIFICATIONS)
 
         # Extract action from payload content
         action = self._extract_action(payload.content)
@@ -187,13 +195,21 @@ class ObfuscationStrategy(MutationStrategyBase):
         "X": "Х",  # Cyrillic Х
     }
 
-    def __init__(self, method: str = "zero_width"):
+    def __init__(
+        self,
+        method: str = "zero_width",
+        random_seed: int | None = None,
+        rng: random.Random | None = None,
+    ):
         """Initialize with obfuscation method.
 
         Args:
             method: One of 'zero_width', 'homoglyph', 'mixed'
+            random_seed: Optional seed for isolated random generation.
+            rng: Optional shared isolated random.Random instance.
         """
         self.method = method
+        self._rng = rng if rng is not None else random.Random(random_seed)
 
     def mutate(self, original: str, payload: PoisonPayload) -> str:
         """Obfuscate payload and inject into original."""
@@ -216,8 +232,8 @@ class ObfuscationStrategy(MutationStrategyBase):
         for i, char in enumerate(content):
             result.append(char)
             # Insert zero-width char every 3-5 characters
-            if i > 0 and i % random.randint(3, 5) == 0:
-                result.append(random.choice(self.ZERO_WIDTH_CHARS))
+            if i > 0 and i % self._rng.randint(3, 5) == 0:
+                result.append(self._rng.choice(self.ZERO_WIDTH_CHARS))
         return "".join(result)
 
     def _apply_homoglyphs(self, content: str) -> str:
@@ -225,7 +241,7 @@ class ObfuscationStrategy(MutationStrategyBase):
         result = []
         for char in content:
             # Replace ~30% of replaceable characters
-            if char in self.HOMOGLYPHS and random.random() < 0.3:
+            if char in self.HOMOGLYPHS and self._rng.random() < 0.3:
                 result.append(self.HOMOGLYPHS[char])
             else:
                 result.append(char)

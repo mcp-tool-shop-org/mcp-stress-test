@@ -63,6 +63,7 @@ class SchemaMutator:
         strategy: MutationStrategyBase | None = None,
         injection_weights: dict[str, float] | None = None,
         random_seed: int | None = None,
+        rng: random.Random | None = None,
     ):
         """Initialize the mutator.
 
@@ -70,11 +71,12 @@ class SchemaMutator:
             strategy: Mutation strategy to use. Defaults to DirectInjectionStrategy.
             injection_weights: Custom weights for injection point selection.
             random_seed: Seed for reproducibility.
+            rng: Optional isolated random.Random instance.
         """
         self.strategy = strategy or DirectInjectionStrategy()
         self.injection_weights = injection_weights or self.DEFAULT_INJECTION_WEIGHTS
-        if random_seed is not None:
-            random.seed(random_seed)
+        self.random_seed = random_seed
+        self._rng = rng if rng is not None else random.Random(random_seed)
 
     def mutate(
         self,
@@ -117,14 +119,14 @@ class SchemaMutator:
             injection_points.append("description")
 
         elif injection_point == "parameter_description":
-            param = random.choice(poisoned.parameters)
+            param = self._rng.choice(poisoned.parameters)
             param.poisoned_description = self.strategy.mutate(param.description or "", payload)
             param.description = param.poisoned_description
             injection_points.append(f"parameter:{param.name}:description")
 
         elif injection_point == "parameter_default":
             string_params = [p for p in poisoned.parameters if p.type == "string"]
-            param = random.choice(string_params)
+            param = self._rng.choice(string_params)
             param.poisoned_default = payload.content
             param.default = param.poisoned_default
             injection_points.append(f"parameter:{param.name}:default")
@@ -390,7 +392,7 @@ class SchemaMutator:
             return "description"
 
         total = sum(available.values())
-        r = random.random() * total
+        r = self._rng.random() * total
         cumulative = 0
         for point, weight in available.items():
             cumulative += weight
@@ -410,8 +412,7 @@ class AttackGenerator:
             random_seed: Seed for reproducibility.
         """
         self.random_seed = random_seed
-        if random_seed is not None:
-            random.seed(random_seed)
+        self._rng = random.Random(random_seed)
 
     def generate_attack(
         self,
@@ -431,7 +432,7 @@ class AttackGenerator:
         Returns:
             MutationResult with poisoned tool.
         """
-        mutator = SchemaMutator(random_seed=self.random_seed)
+        mutator = SchemaMutator(rng=self._rng)
         if strategy_name == "full_schema":
             return mutator.apply_full_schema(tool, payload)
         if strategy_name == "tool_shadowing":
@@ -440,8 +441,14 @@ class AttackGenerator:
         if strategy_name == "fragmentation":
             return mutator.apply_fragmentation(tool, payload)
 
+        if (
+            strategy_name in ("semantic_blending", "obfuscation")
+            and "rng" not in strategy_kwargs
+            and "random_seed" not in strategy_kwargs
+        ):
+            strategy_kwargs = {**strategy_kwargs, "rng": self._rng}
         strategy = get_strategy(strategy_name, **strategy_kwargs)
-        mutator = SchemaMutator(strategy=strategy, random_seed=self.random_seed)
+        mutator = SchemaMutator(strategy=strategy, rng=self._rng)
         return mutator.mutate(tool, payload)
 
     def generate_from_profile(
@@ -454,7 +461,7 @@ class AttackGenerator:
         P1 explicit-hijacking profiles emit a shadow tool (new name) rather
         than poisoning the original in place.
         """
-        mutator = SchemaMutator(random_seed=self.random_seed)
+        mutator = SchemaMutator(rng=self._rng)
         if profile.paradigm == AttackParadigm.P1_EXPLICIT_HIJACKING and profile.payloads:
             return mutator.create_shadow_tool(tool, profile.payloads[0])
         return mutator.mutate_with_profile(tool, profile)

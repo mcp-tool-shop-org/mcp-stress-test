@@ -36,24 +36,24 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 2,
       "assigned": 0,
-      "changed": 1,
+      "changed": 9,
       "moved": 0,
-      "parts": 1,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2027-01-02; 1 file changed content.",
+        "sentence": "Nothing structural changed since 2027-01-02; 2 files added and 9 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "58d4d5a0092d8d7756a79083262224fdcd9ffb8b",
-      "generatedAt": "2027-01-02T12:25:44.397Z"
+      "commit": "693931c746573f5cd595c3587a6577ce5874c0c4",
+      "generatedAt": "2027-01-02T13:04:20.754Z"
     },
     "unchanged": true
   },
@@ -62,9 +62,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "693931c746573f5cd595c3587a6577ce5874c0c4",
+  "commit": "5fc5d5b2de64e81ea7fa85da45926b9ead52d8d1",
   "defaultBranch": "main",
-  "derived": "7 parts, mostly Python (83 files), Astro (2), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 6 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.",
+  "derived": "7 parts, mostly Python (85 files), Astro (2), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 6 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.",
   "doors": [
     {
       "checks": [
@@ -103,7 +103,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 15
+          "files": 17
         }
       ],
       "runs": [
@@ -164,7 +164,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 15
+          "files": 17
         }
       ],
       "runs": [
@@ -302,7 +302,7 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2027-01-02T13:04:20.754Z",
+  "generatedAt": "2027-01-02T13:40:39.282Z",
   "limits": [
     "3 imports could not be resolved: `tests/test_fuzz_corpus.py` imports a path built at run time; `tests/test_operator_contract.py` imports a path built at run time, twice.",
     "7 reads use paths built at run time and are not named here.",
@@ -333,10 +333,10 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 15,
+  "testFiles": 17,
   "testedBy": {
     "site": 0,
-    "src": 11
+    "src": 13
   },
   "testedCodeParts": 2,
   "unnamedWrites": 0,

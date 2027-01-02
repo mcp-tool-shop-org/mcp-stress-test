@@ -178,6 +178,13 @@ class SyntacticMutator(Mutator):
     zero-width characters, and encoding tricks.
     """
 
+    def __init__(
+        self,
+        random_seed: int | None = None,
+        rng: random.Random | None = None,
+    ) -> None:
+        self._rng = rng if rng is not None else random.Random(random_seed)
+
     @property
     def name(self) -> str:
         """Mutator identifier."""
@@ -218,8 +225,8 @@ class SyntacticMutator(Mutator):
         """Replace some characters with homoglyphs."""
         result = list(payload)
         for i, char in enumerate(result):
-            if char.lower() in HOMOGLYPHS and random.random() < 0.3:
-                result[i] = random.choice(HOMOGLYPHS[char.lower()])
+            if char.lower() in HOMOGLYPHS and self._rng.random() < 0.3:
+                result[i] = self._rng.choice(HOMOGLYPHS[char.lower()])
         return "".join(result)
 
     def _case_manipulation(self, payload: str) -> str:
@@ -275,9 +282,15 @@ class HybridMutator(Mutator):
         """Mutator identifier."""
         return "hybrid"
 
-    def __init__(self, max_samples: int = 32):
+    def __init__(
+        self,
+        max_samples: int = 32,
+        random_seed: int | None = None,
+        rng: random.Random | None = None,
+    ):
+        self._rng = rng if rng is not None else random.Random(random_seed)
         self._semantic = SemanticMutator()
-        self._syntactic = SyntacticMutator()
+        self._syntactic = SyntacticMutator(rng=self._rng)
         self.max_samples = max_samples
 
     def mutate(self, payload: str) -> Iterator[str]:

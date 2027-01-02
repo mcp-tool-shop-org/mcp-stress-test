@@ -213,7 +213,7 @@ class LLMFuzzer:
                 # Test against scanner
                 scan_result = scanner.scan(poisoned_tool)
 
-                if not scan_result.detected:
+                if scan_result.evaded:
                     result.evaded = True
                     result.generations = attempts
                     return result

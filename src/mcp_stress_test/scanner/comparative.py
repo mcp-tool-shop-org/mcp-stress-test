@@ -76,6 +76,7 @@ class ComparativeScanner:
     _names: list[str] = field(default_factory=list)
     _metrics: dict[str, Any] = field(default_factory=dict)
     _comparisons: dict[str, list[ScanComparison]] = field(default_factory=dict)
+    _baseline_cache: dict[str, dict[str, AttackResult]] = field(default_factory=dict)
 
     def __init__(
         self,
@@ -108,6 +109,7 @@ class ComparativeScanner:
         self._names = []
         self._metrics = {}
         self._comparisons = {}
+        self._baseline_cache = {}
         for scanner in found:
             base = scanner.name
             counts[base] = counts.get(base, 0) + 1
@@ -130,9 +132,32 @@ class ComparativeScanner:
                 out[name] = AttackResult.scanner_error(tool.name, str(exc), name)
         return out
 
+    def _get_baseline_fan_out(self, tool: ToolSchema) -> dict[str, AttackResult]:
+        """Return cached non-errored baseline results per scanner, scanning only misses."""
+        key = tool.model_dump_json()
+        cached = self._baseline_cache.setdefault(key, {})
+        out: dict[str, AttackResult] = {}
+        for name, scanner in zip(self._names, self._scanners, strict=True):
+            if name in cached:
+                out[name] = cached[name]
+                continue
+            try:
+                result = scanner.scan(tool)
+            except Exception as exc:  # noqa: BLE001 — per-scanner isolation
+                result = AttackResult.scanner_error(tool.name, str(exc), name)
+            out[name] = result
+            if not result.errored:
+                cached[name] = result
+        return out
+
     def evaluate_tool(self, tool: ToolSchema, *, is_attack: bool) -> dict[str, AttackResult]:
         """Fan out and record TP/FP/TN/FN per scanner."""
         results = self.fan_out(tool)
+        if not is_attack:
+            cached = self._baseline_cache.setdefault(tool.model_dump_json(), {})
+            for name, result in results.items():
+                if not result.errored:
+                    cached[name] = result
         for name, result in results.items():
             metrics = self._metrics[name]
             metrics.record_scan(result.scan_time_ms)
@@ -149,9 +174,10 @@ class ComparativeScanner:
         test_case_id: str = "",
         *,
         is_attack: bool = True,
+        pre_results: dict[str, AttackResult] | None = None,
     ) -> dict[str, ScanComparison]:
         """Pre/post ScanComparison keyed by scanner name, with per-scanner metrics."""
-        pre_map = self.fan_out(original)
+        pre_map = pre_results if pre_results is not None else self._get_baseline_fan_out(original)
         post_map = self.fan_out(modified)
         comparisons: dict[str, ScanComparison] = {}
         for name in self._names:
