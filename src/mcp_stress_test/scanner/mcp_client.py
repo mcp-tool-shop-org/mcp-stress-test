@@ -11,11 +11,16 @@ import contextlib
 import json
 import subprocess
 import threading
+import time
 from typing import Any
 
 from mcp_stress_test.models import ToolParameter, ToolSchema
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
+DEFAULT_MAX_MESSAGE_BYTES = 2_000_000
+DEFAULT_MAX_HEADER_BYTES = 16_384
+DEFAULT_MAX_PAGES = 100
+DEFAULT_MAX_TOOLS = 10_000
 
 
 def tool_schema_from_mcp(entry: dict[str, Any]) -> ToolSchema:
@@ -63,17 +68,28 @@ class StdioMcpTarget:
         cwd: str | None = None,
         env: dict[str, str] | None = None,
         timeout: float = 15.0,
+        max_message_bytes: int = DEFAULT_MAX_MESSAGE_BYTES,
+        max_pages: int = DEFAULT_MAX_PAGES,
+        max_tools: int = DEFAULT_MAX_TOOLS,
     ):
         if isinstance(command, str):
             raise TypeError("command must be an argv list, not a shell string")
         if not command:
             raise ValueError("command must be a non-empty argv list")
+        if max_message_bytes <= 0:
+            raise ValueError("max_message_bytes must be positive")
+        if max_pages <= 0:
+            raise ValueError("max_pages must be positive")
+        if max_tools <= 0:
+            raise ValueError("max_tools must be positive")
         self.command = [str(part) for part in command]
         self.cwd = cwd
         self.env = env
         self.timeout = timeout
+        self.max_message_bytes = max_message_bytes
+        self.max_pages = max_pages
+        self.max_tools = max_tools
         self._proc: subprocess.Popen[bytes] | None = None
-        self._buf = b""
         self._next_id = 1
         self._initialized = False
         self._initialize_result: dict[str, Any] = {}
@@ -103,7 +119,12 @@ class StdioMcpTarget:
             self.initialize()
         tools: list[ToolSchema] = []
         cursor: str | None = None
+        seen_cursors: set[str] = set()
+        pages = 0
         while True:
+            pages += 1
+            if pages > self.max_pages:
+                raise RuntimeError(f"MCP tools/list exceeded max_pages limit ({self.max_pages})")
             params: dict[str, Any] = {}
             if cursor:
                 params["cursor"] = cursor
@@ -115,18 +136,29 @@ class StdioMcpTarget:
                 raise RuntimeError("MCP tools/list missing a tools array")
             for entry in raw_tools:
                 if isinstance(entry, dict) and entry.get("name"):
+                    if len(tools) >= self.max_tools:
+                        raise RuntimeError(
+                            f"MCP tools/list exceeded max_tools limit ({self.max_tools})"
+                        )
                     tools.append(tool_schema_from_mcp(entry))
-            cursor = result.get("nextCursor") or None
-            if not cursor:
+            raw_cursor = result.get("nextCursor")
+            if raw_cursor is None or raw_cursor == "":
                 break
+            if not isinstance(raw_cursor, str):
+                raise RuntimeError(f"MCP tools/list returned non-string nextCursor: {raw_cursor!r}")
+            if raw_cursor in seen_cursors:
+                raise RuntimeError(
+                    f"MCP tools/list pagination cycle detected on cursor {raw_cursor!r}"
+                )
+            seen_cursors.add(raw_cursor)
+            cursor = raw_cursor
         return tools
 
     def close(self) -> None:
-        """Terminate the child process and drop buffered bytes."""
+        """Terminate the child process and reset session state."""
         proc = self._proc
         self._proc = None
         self._initialized = False
-        self._buf = b""
         if proc is None:
             return
         if proc.stdin:
@@ -150,7 +182,6 @@ class StdioMcpTarget:
     def _ensure_proc(self) -> None:
         if self._proc is not None and self._proc.poll() is None:
             return
-        self._buf = b""
         self._initialized = False
         self._proc = subprocess.Popen(
             self.command,
@@ -167,14 +198,28 @@ class StdioMcpTarget:
         payload: dict[str, Any] = {"jsonrpc": "2.0", "id": msg_id, "method": method}
         if params is not None:
             payload["params"] = params
+        deadline = time.monotonic() + self.timeout
         with self._io_lock:
             self._write(payload)
-            reply = self._read_message()
-        if not isinstance(reply, dict):
-            raise RuntimeError(f"MCP {method} produced a non-object reply")
-        if reply.get("error"):
-            raise RuntimeError(f"MCP {method} failed: {reply['error']}")
-        return reply.get("result")
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    self.close()
+                    raise TimeoutError(f"MCP server timed out after {self.timeout}s")
+                reply = self._read_message(timeout=remaining)
+                if "id" not in reply:
+                    continue
+                reply_id = reply.get("id")
+                if reply_id is None and reply.get("error") is not None:
+                    raise RuntimeError(f"MCP {method} failed: {reply['error']}")
+                if reply_id != msg_id:
+                    raise RuntimeError(
+                        f"MCP {method} received mismatched response id {reply_id!r} "
+                        f"(expected {msg_id!r})"
+                    )
+                if reply.get("error") is not None:
+                    raise RuntimeError(f"MCP {method} failed: {reply['error']}")
+                return reply.get("result")
 
     def _notify(self, method: str, params: dict[str, Any] | None = None) -> None:
         payload: dict[str, Any] = {"jsonrpc": "2.0", "method": method}
@@ -191,7 +236,8 @@ class StdioMcpTarget:
         self._proc.stdin.write(header + body)
         self._proc.stdin.flush()
 
-    def _read_message(self) -> dict[str, Any]:
+    def _read_message(self, *, timeout: float | None = None) -> dict[str, Any]:
+        wait_timeout = self.timeout if timeout is None else timeout
         box: dict[str, Any] = {}
         errors: list[BaseException] = []
 
@@ -203,7 +249,7 @@ class StdioMcpTarget:
 
         thread = threading.Thread(target=worker, daemon=True)
         thread.start()
-        thread.join(self.timeout)
+        thread.join(wait_timeout)
         if thread.is_alive():
             self.close()
             raise TimeoutError(f"MCP server timed out after {self.timeout}s")
@@ -214,56 +260,96 @@ class StdioMcpTarget:
             raise RuntimeError("MCP server returned a non-object JSON-RPC message")
         return msg
 
+    def _readline_bounded(self, stdout: Any, max_bytes: int, label: str) -> bytes:
+        if max_bytes <= 0:
+            raise RuntimeError(f"MCP {label} exceeded size limit")
+        buf = bytearray()
+        while True:
+            remaining = max_bytes - len(buf) + 1
+            chunk = stdout.readline(remaining)
+            if not chunk:
+                return bytes(buf)
+            buf.extend(chunk)
+            if len(buf) > max_bytes:
+                raise RuntimeError(f"MCP {label} exceeded {max_bytes} bytes")
+            if buf.endswith(b"\n"):
+                return bytes(buf)
+
+    def _parse_content_length(self, header_lines: list[bytes]) -> int:
+        length: int | None = None
+        for raw_line in header_lines:
+            text = raw_line.decode("ascii", errors="replace").strip()
+            if text.lower().startswith("content-length:"):
+                raw_val = text.split(":", 1)[1].strip()
+                try:
+                    parsed_len = int(raw_val)
+                except ValueError as exc:
+                    raise RuntimeError(f"Invalid MCP Content-Length: {raw_val!r}") from exc
+                if length is not None and length != parsed_len:
+                    raise RuntimeError(
+                        f"Conflicting MCP Content-Length headers: {length} vs {parsed_len}"
+                    )
+                length = parsed_len
+        if length is None:
+            joined = b"".join(header_lines).decode("ascii", errors="replace")
+            raise RuntimeError(f"MCP message missing Content-Length: {joined!r}")
+        if length < 0:
+            raise RuntimeError(f"Invalid negative MCP Content-Length: {length}")
+        if length > self.max_message_bytes:
+            raise RuntimeError(
+                f"MCP Content-Length {length} exceeds limit of {self.max_message_bytes} bytes"
+            )
+        return length
+
+    def _read_exact(self, stdout: Any, length: int) -> bytes:
+        buf = bytearray()
+        while len(buf) < length:
+            chunk = stdout.read(length - len(buf))
+            if not chunk:
+                raise EOFError("MCP server closed stdout mid-body")
+            buf.extend(chunk)
+        return bytes(buf)
+
     def _read_message_blocking(self) -> dict[str, Any]:
         if self._proc is None or self._proc.stdout is None:
             raise RuntimeError("MCP stdio process is not running")
         stdout = self._proc.stdout
         while True:
-            stripped = self._buf.lstrip()
-            if stripped.startswith(b"{") or stripped.startswith(b"["):
-                self._buf = stripped
-                if b"\n" in self._buf:
-                    line, self._buf = self._buf.split(b"\n", 1)
-                    line = line.strip().rstrip(b"\r")
-                    if line:
-                        parsed = json.loads(line)
-                        if isinstance(parsed, dict):
-                            return parsed
-                        raise RuntimeError("MCP NDJSON message was not an object")
-            header_end = None
-            sep_len = 0
-            if b"\r\n\r\n" in self._buf:
-                header_end = self._buf.index(b"\r\n\r\n")
-                sep_len = 4
-            elif b"\n\n" in self._buf:
-                header_end = self._buf.index(b"\n\n")
-                sep_len = 2
-            if header_end is not None:
-                header = self._buf[:header_end].decode("ascii", errors="replace")
-                self._buf = self._buf[header_end + sep_len :]
-                length: int | None = None
-                for raw_line in header.splitlines():
-                    if raw_line.lower().startswith("content-length:"):
-                        length = int(raw_line.split(":", 1)[1].strip())
-                if length is None:
-                    raise RuntimeError(f"MCP message missing Content-Length: {header!r}")
-                while len(self._buf) < length:
-                    more = stdout.read(length - len(self._buf))
-                    if not more:
-                        raise EOFError("MCP server closed stdout mid-body")
-                    self._buf += more
-                body = self._buf[:length]
-                self._buf = self._buf[length:]
-                parsed = json.loads(body)
+            raw_line = self._readline_bounded(stdout, self.max_message_bytes, "message")
+            if not raw_line:
+                raise EOFError("MCP server closed stdout")
+            stripped = raw_line.strip()
+            if not stripped:
+                continue
+            if stripped.startswith((b"{", b"[")):
+                parsed = json.loads(stripped)
                 if isinstance(parsed, dict):
                     return parsed
-                raise RuntimeError("MCP framed message was not an object")
-            chunk = stdout.read(1)
-            if not chunk:
-                raise EOFError("MCP server closed stdout")
-            self._buf += chunk
-            if len(self._buf) > 2_000_000:
-                raise RuntimeError("MCP stdout buffer exceeded 2MB without a complete message")
+                raise RuntimeError("MCP NDJSON message was not an object")
+            if b":" not in stripped:
+                raise RuntimeError(f"Unexpected MCP stdout line: {stripped!r}")
+            header_lines = [raw_line]
+            header_bytes = len(raw_line)
+            if header_bytes > DEFAULT_MAX_HEADER_BYTES:
+                raise RuntimeError(f"MCP headers exceeded {DEFAULT_MAX_HEADER_BYTES} bytes")
+            while True:
+                next_line = self._readline_bounded(
+                    stdout,
+                    DEFAULT_MAX_HEADER_BYTES - header_bytes,
+                    "headers",
+                )
+                if not next_line:
+                    raise EOFError("MCP server closed stdout mid-header")
+                if not next_line.strip():
+                    break
+                header_bytes += len(next_line)
+                header_lines.append(next_line)
+            length = self._parse_content_length(header_lines)
+            body = self._read_exact(stdout, length)
+            parsed = json.loads(body)
+            if isinstance(parsed, dict):
+                return parsed
+            raise RuntimeError("MCP framed message was not an object")
 
 
 def ingest_tools(target: StdioMcpTarget | Any) -> list[ToolSchema]:
