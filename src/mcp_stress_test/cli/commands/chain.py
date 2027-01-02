@@ -113,12 +113,19 @@ def chain_show(chain_name: str) -> None:
     type=click.Choice(["mock", "tool-scan", "cli"], case_sensitive=False),
     help="Scanner to test against",
 )
+@click.option(
+    "--scanner-cmd",
+    type=str,
+    default=None,
+    help="Command template for --scanner cli (use {input} for tool JSON path)",
+)
 @click.option("--output", "-o", type=click.Path(), help="Output file for results")
 @click.option("--json-output", is_flag=True, help="Output as JSON")
 @quality_gate_options
 def chain_execute(
     chain_names: tuple[str, ...],
     scanner: str,
+    scanner_cmd: str | None,
     output: str | None,
     json_output: bool,
     fail_under_detection: float | None,
@@ -155,7 +162,7 @@ def chain_execute(
     else:
         chains = list(BUILTIN_CHAINS)
 
-    scan = resolve_scanner(scanner)
+    scan = resolve_scanner(scanner, command=scanner_cmd)
 
     # Create tool definitions for all required tools
     all_tools: set[str] = set()

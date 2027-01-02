@@ -101,12 +101,19 @@ def fuzz_run(
     type=click.Choice(["mock", "tool-scan", "cli"], case_sensitive=False),
     help="Scanner to test against",
 )
+@click.option(
+    "--scanner-cmd",
+    type=str,
+    default=None,
+    help="Command template for --scanner cli (use {input} for tool JSON path)",
+)
 def fuzz_evasion(
     payload: str,
     tool: str,
     max_attempts: int,
     model: str,
     scanner: str,
+    scanner_cmd: str | None,
 ) -> None:
     """Find payloads that evade scanner detection.
 
@@ -121,6 +128,8 @@ def fuzz_evasion(
     from mcp_stress_test.fuzzing.llm_fuzzer import MockFuzzer, OllamaFuzzer
     from mcp_stress_test.models import ServerDomain
     from mcp_stress_test.models import ToolSchema as ToolDefinition
+
+    scan = resolve_scanner(scanner, command=scanner_cmd)
 
     console.print(f"[cyan]Searching for evasion (max {max_attempts} attempts)...[/cyan]")
 
@@ -141,8 +150,6 @@ def fuzz_evasion(
     except Exception:
         console.print("[yellow]Using mock fuzzer[/yellow]")
         fuzzer = MockFuzzer(config=LLMConfig())
-
-    scan = resolve_scanner(scanner)
 
     # Create evasion engine
     engine = EvasionEngine(

@@ -27,7 +27,7 @@ mcp-stress info    # Print capabilities, chains, and report formats
 
 ```bash
 mcp-stress fuzz run -p "payload" [-m model] [-s strategies] [-o file] [--json-output]
-mcp-stress fuzz evasion -p "payload" -t tool [-n max] [-m model] [-s scanner]
+mcp-stress fuzz evasion -p "payload" -t tool [-n max] [-m model] [-s scanner] [--scanner-cmd cmd]
 mcp-stress fuzz mutate -p "payload" -s strategy [-n count]
 ```
 
@@ -42,7 +42,7 @@ mcp-stress fuzz mutate -p "payload" -s strategy [-n count]
 ```bash
 mcp-stress chain list [--json-output]
 mcp-stress chain show <chain_name>
-mcp-stress chain execute [-c chain_name] [-s scanner] [-o file] [--json-output]
+mcp-stress chain execute [-c chain_name] [-s scanner] [--scanner-cmd cmd] [-o file] [--json-output]
 ```
 
 | Subcommand | Purpose |
@@ -54,8 +54,8 @@ mcp-stress chain execute [-c chain_name] [-s scanner] [-o file] [--json-output]
 ### `scan` -- Scanning commands
 
 ```bash
-mcp-stress scan compare -t tool -s strategy [--scanner name] [--json-output]
-mcp-stress scan batch -t tools -s strategies [-o file]
+mcp-stress scan compare -t tool -s strategy [--scanner name] [--scanner-cmd cmd] [--json-output]
+mcp-stress scan batch -t tools -s strategies [--scanner name] [--scanner-cmd cmd] [-o file]
 mcp-stress scan scanners
 ```
 
@@ -91,7 +91,7 @@ The installed corpus is **68 templates**. Eighteen labeled cases are split acros
 | **P2** | Implicit Hijacking | 8 | Background tools with hidden triggers. |
 | **P3** | Parameter Tampering | 7 | Poisoned descriptions that try to alter other tools. |
 
-The MCPTox paper's 1,312-pattern benchmark is not vendored here. `PatternLibrary.stats()["total_patterns"]` reports the records actually loaded.
+The MCPTox paper's 1,312-pattern benchmark is not vendored here. `PatternLibrary().stats["total_patterns"]` reports the records actually loaded.
 
 ## Mutation strategies
 
@@ -196,10 +196,15 @@ print(f"Threats: {scan_result.threats_found}")
 ```python
 from mcp_stress_test.chains import ChainExecutor
 from mcp_stress_test.chains.library import BUILTIN_CHAINS
+from mcp_stress_test.patterns import PatternLibrary
 from mcp_stress_test.scanners.mock import MockScanner
 
+library = PatternLibrary()
+library.load()
+tools = {t.name: t for t in library.get_tools()}
+
 scanner = MockScanner()
-executor = ChainExecutor(scanner=scanner, tools=tool_dict)
+executor = ChainExecutor(scanner=scanner, tools=tools)
 results = executor.execute_all(BUILTIN_CHAINS)
 
 for r in results:

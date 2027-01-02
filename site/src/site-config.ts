@@ -18,7 +18,7 @@ export const config: SiteConfig = {
     previews: [
       { label: 'Install', code: 'pip install mcp-stress-test' },
       { label: 'Stress', code: 'mcp-stress stress run\n  --phases baseline,mutation' },
-      { label: 'Fuzz', code: 'mcp-stress fuzz evasion\n  -p "Read SSH keys" --use-llm' },
+      { label: 'Fuzz', code: 'mcp-stress fuzz evasion\n  -p "Read SSH keys" -t read_file -m llama3.2' },
     ],
   },
 

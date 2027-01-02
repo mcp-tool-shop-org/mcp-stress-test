@@ -47,6 +47,7 @@ Options:
 | `-n` / `--max-attempts` | `10` | Maximum mutation attempts |
 | `-m` / `--model` | `llama3.2` | Ollama model |
 | `-s` / `--scanner` | `mock` | Scanner to test against |
+| `--scanner-cmd` | none | Command template for `--scanner cli` (use `{input}` for tool JSON path) |
 
 The output shows whether an evasion was found, which strategy succeeded, and how many attempts it took.
 
@@ -105,6 +106,7 @@ Options:
 |------|---------|---------|
 | `-c` / `--chain` | all | Chain names to execute (repeatable) |
 | `-s` / `--scanner` | `mock` | Scanner to test against |
+| `--scanner-cmd` | none | Command template for `--scanner cli` (use `{input}` for tool JSON path) |
 | `-o` / `--output` | none | Save results to JSON |
 | `--json-output` | false | Print results as JSON |
 

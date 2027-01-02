@@ -28,75 +28,53 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 8,
+      "added": 1,
       "assigned": 0,
-      "changed": 19,
+      "changed": 26,
       "moved": 0,
       "parts": 5,
-      "removed": 0,
+      "removed": 1,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "import-added",
-        "sentence": "fuzz now imports src.",
+        "kind": "landing",
+        "sentence": "PRESS_RELEASE.md is now read by tests/test_cli_docs_contract.py.",
         "subjects": [
-          "fuzz",
-          "src"
+          "PRESS_RELEASE.md",
+          "tests/test_cli_docs_contract.py"
         ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI's push trigger now also names `fuzz/**` and `uv.lock`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI now also checks fuzz/.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "fuzz/"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI no longer runs src/mcp_stress_test/cli/__init__.py.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "src/mcp_stress_test/cli/__init__.py"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 5 more changes to doors.",
-        "subjects": []
       },
       {
         "kind": "landing",
-        "sentence": "pyproject.toml is now read by .github/workflows/publish.yml.",
+        "sentence": "site/src/content/docs/handbook/ is now also read by tests/test_cli_docs_contract.py.",
         "subjects": [
-          "pyproject.toml",
-          ".github/workflows/publish.yml"
+          "site/src/content/docs/handbook/",
+          "tests/test_cli_docs_contract.py"
         ]
       },
       {
-        "kind": "part",
-        "sentence": "fuzz is a new part, drawn from `fuzz/**`.",
+        "kind": "landing",
+        "sentence": "site/src/site-config.ts is now read by tests/test_cli_docs_contract.py.",
         "subjects": [
-          "fuzz"
+          "site/src/site-config.ts",
+          "tests/test_cli_docs_contract.py"
         ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 1 more new writer or reader of a place.",
+        "subjects": []
       },
       {
         "kind": "counts",
-        "sentence": "8 files added and 19 changed content, across 5 parts.",
+        "sentence": "1 file added, 1 removed and 26 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "4d0d10a0cba5d05a690f8a789938fe3cbe61270e",
-      "generatedAt": "2026-12-05T18:18:22.518Z"
+      "commit": "d047d72e04a3c12c0b898b3d503435a058dbca31",
+      "generatedAt": "2026-12-08T20:32:18.784Z"
     },
     "unchanged": false
   },
@@ -105,9 +83,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "d047d72e04a3c12c0b898b3d503435a058dbca31",
+  "commit": "ce43fce31f72f716611f56892bcc4ccd95bbd0d8",
   "defaultBranch": "main",
-  "derived": "7 parts, mostly Python (80 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 6 doors; CI and Publish each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.",
+  "derived": "7 parts, mostly Python (81 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 6 doors; CI and Publish each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.",
   "doors": [
     {
       "checks": [
@@ -135,7 +113,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 12
+          "files": 13
         }
       ],
       "runs": [
@@ -195,7 +173,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 12
+          "files": 13
         }
       ],
       "runs": [
@@ -333,7 +311,7 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-08T20:32:18.784Z",
+  "generatedAt": "2027-01-02T01:55:52.665Z",
   "limits": [
     "3 imports could not be resolved: `tests/test_fuzz_corpus.py` imports a path built at run time; `tests/test_operator_contract.py` imports a path built at run time, twice.",
     "3 writes and 7 reads use paths built at run time and are not named here.",
@@ -364,10 +342,10 @@
   "startReason": "This path follows mcp-stress (a command people run) from its entry, since CI runs only tests and checks.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 12,
+  "testFiles": 13,
   "testedBy": {
     "site": 0,
-    "src": 9
+    "src": 10
   },
   "testedCodeParts": 2,
   "unnamedWrites": 3,

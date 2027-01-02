@@ -1,21 +1,18 @@
 # mcp-stress-test: how it works
 
-Mapped at 2026-12-08 from commit d047d72 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit ce43fce by Atlas 1.28.0.
 
 ## What this is
 
-7 parts, mostly Python (80 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 6 doors; CI and Publish each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.
+7 parts, mostly Python (81 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 6 doors; CI and Publish each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.
 
-## What changed since 2026-12-05 (4d0d10a)
+## What changed since 2026-12-08 (d047d72)
 
-- fuzz now imports src.
-- CI's push trigger now also names `fuzz/**` and `uv.lock`.
-- CI now also checks fuzz/.
-- CI no longer runs src/mcp_stress_test/cli/__init__.py.
-- And 5 more changes to doors.
-- pyproject.toml is now read by .github/workflows/publish.yml.
-- fuzz is a new part, drawn from `fuzz/**`.
-- 8 files added and 19 changed content, across 5 parts.
+- PRESS_RELEASE.md is now read by tests/test_cli_docs_contract.py.
+- site/src/content/docs/handbook/ is now also read by tests/test_cli_docs_contract.py.
+- site/src/site-config.ts is now read by tests/test_cli_docs_contract.py.
+- And 1 more new writer or reader of a place.
+- 1 file added, 1 removed and 26 changed content, across 5 parts.
 
 ## What comes in
 

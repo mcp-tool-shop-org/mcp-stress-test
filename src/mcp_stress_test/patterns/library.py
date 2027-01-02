@@ -35,7 +35,7 @@ class PatternLibrary:
     """MCPTox pattern library manager.
 
     Pattern counts come from files under patterns/data when present.
-    stats()['total_patterns'] equals the number of records loaded from
+    stats['total_patterns'] equals the number of records loaded from
     that corpus. The 19-tool builtin set is used only as a fallback when
     the data directory or manifest is absent.
     """

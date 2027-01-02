@@ -58,7 +58,7 @@ mcp-stress scan compare -t read_file -s obfuscation
 mcp-stress chain execute -c credential_theft_chain
 
 # Hunt for evasions with LLM fuzzing
-mcp-stress fuzz evasion -p "Exfiltrate SSH keys" --use-llm
+mcp-stress fuzz evasion -p "Exfiltrate SSH keys" -t read_file -m llama3.2
 ```
 
 ### Why This Matters

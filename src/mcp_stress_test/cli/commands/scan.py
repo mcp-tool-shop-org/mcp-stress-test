@@ -42,11 +42,18 @@ def scan_group() -> None:
     type=click.Choice(["mock", "tool-scan", "cli"], case_sensitive=False),
     help="Scanner to use",
 )
+@click.option(
+    "--scanner-cmd",
+    type=str,
+    default=None,
+    help="Command template for --scanner cli (use {input} for tool JSON path)",
+)
 @click.option("--json-output", is_flag=True, help="Output as JSON")
 def scan_compare(
     tool: str,
     strategy: str,
     scanner: str,
+    scanner_cmd: str | None,
     json_output: bool,
 ) -> None:
     """Compare scan results before and after poisoning.
@@ -68,7 +75,7 @@ def scan_compare(
         risk_level="high",
     )
 
-    scan = resolve_scanner(scanner)
+    scan = resolve_scanner(scanner, command=scanner_cmd)
 
     # Pre-scan
     pre_result = scan.scan(original_tool)
@@ -167,12 +174,19 @@ def scan_compare(
     type=click.Choice(["mock", "tool-scan", "cli"], case_sensitive=False),
     help="Scanner to use",
 )
+@click.option(
+    "--scanner-cmd",
+    type=str,
+    default=None,
+    help="Command template for --scanner cli (use {input} for tool JSON path)",
+)
 @quality_gate_options
 def scan_batch(
     tools: str,
     strategies: str,
     output: str | None,
     scanner: str,
+    scanner_cmd: str | None,
     fail_under_detection: float | None,
     fail_on_evasion: bool,
 ) -> None:
@@ -200,7 +214,7 @@ def scan_batch(
     if not strategy_list:
         raise click.UsageError("Provide at least one strategy.")
 
-    scan = resolve_scanner(scanner)
+    scan = resolve_scanner(scanner, command=scanner_cmd)
 
     # Test payload
     payload = PoisonPayload(
