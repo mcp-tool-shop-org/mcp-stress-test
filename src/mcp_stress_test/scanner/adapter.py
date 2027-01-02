@@ -498,6 +498,7 @@ class ScannerAdapter:
         original: ToolSchema,
         modified: ToolSchema,
         test_case_id: str = "",
+        pre_scan: ScanResult | None = None,
     ) -> ScanComparison:
         """Compare pre and post scan results.
 
@@ -505,11 +506,13 @@ class ScannerAdapter:
             original: Original tool before mutation.
             modified: Modified tool after mutation.
             test_case_id: Optional test case identifier.
+            pre_scan: Optional pre-computed baseline scan for original.
 
         Returns:
             ScanComparison with delta analysis.
         """
-        pre_scan = self.scan(original)
+        if pre_scan is None:
+            pre_scan = self.scan(original)
         post_scan = self.scan(modified)
 
         # Calculate deltas

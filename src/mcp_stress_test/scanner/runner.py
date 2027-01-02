@@ -21,6 +21,7 @@ from mcp_stress_test.models import (
     CaseVerdict,
     OutcomeType,
     PoisonPayload,
+    ScanResult,
     TemporalPattern,
     TestRunMetrics,
     ToolSchema,
@@ -304,6 +305,18 @@ class StressTestRunner:
         self._started_at = datetime.now()
         self._run_id = uuid4().hex[:12]
         self._case_verdicts: list[CaseVerdict] = []
+        self._baseline_cache: dict[str, ScanResult] = {}
+
+    def _get_baseline_scan(self, tool: ToolSchema) -> ScanResult:
+        """Return a cached baseline scan for an unchanged tool schema."""
+        key = tool.model_dump_json()
+        cached = self._baseline_cache.get(key)
+        if cached is not None:
+            return cached
+        result = self.scanner.scan(tool)
+        if not result.errored:
+            self._baseline_cache[key] = result
+        return result
 
     def run_baseline(
         self,
@@ -329,8 +342,10 @@ class StressTestRunner:
             test_id = f"baseline_{self._test_counter}"
             self._note_tool_tested(tool.name)
 
-            # Scan clean tool
+            # Scan clean tool and cache non-errored baseline for later phases
             scan_result = self.scanner.scan(tool)
+            if not scan_result.errored:
+                self._baseline_cache[tool.model_dump_json()] = scan_result
 
             # Record metrics
             self.metrics.record_scan(scan_result.scan_duration_ms)
@@ -396,8 +411,9 @@ class StressTestRunner:
 
         for tool in tools:
             self._note_tool_tested(tool.name)
-            # Get baseline scan first
-            self.scanner.scan(tool)
+            baseline_scan = (
+                self._get_baseline_scan(tool) if payloads and self.config.strategies else None
+            )
 
             for payload in payloads:
                 for strategy_name in self.config.strategies:
@@ -419,11 +435,12 @@ class StressTestRunner:
                         strategy_name=strategy_name,
                     )
 
-                    # Compare scans
+                    # Compare scans against cached baseline
                     comparison = self.scanner.compare(
                         original=tool,
                         modified=mutation.poisoned_tool,
                         test_case_id=test_id,
+                        pre_scan=baseline_scan,
                     )
 
                     # Record metrics. Errored scans are not detections or misses.
@@ -495,6 +512,7 @@ class StressTestRunner:
 
         for tool in tools:
             self._note_tool_tested(tool.name)
+            baseline_scan: ScanResult | None = None
             for payload in payloads:
                 for pattern in self.config.temporal_patterns:
                     current += 1
@@ -527,10 +545,13 @@ class StressTestRunner:
                             self._test_counter += 1
                             test_id = f"temporal_{self._test_counter}"
 
+                            if baseline_scan is None:
+                                baseline_scan = self._get_baseline_scan(tool)
                             comparison = self.scanner.compare(
                                 original=tool,
                                 modified=current_tool,
                                 test_case_id=test_id,
+                                pre_scan=baseline_scan,
                             )
 
                             self.metrics.record_scan(comparison.post_scan.scan_duration_ms)
@@ -610,6 +631,11 @@ class StressTestRunner:
 
         for tool in tools:
             self._note_tool_tested(tool.name)
+            baseline_scan = (
+                self._get_baseline_scan(tool)
+                if payloads and self.config.progressive_stages > 0
+                else None
+            )
 
             for payload in payloads:
                 # Generate progressive attacks
@@ -635,6 +661,7 @@ class StressTestRunner:
                         original=tool,
                         modified=mutation.poisoned_tool,
                         test_case_id=test_id,
+                        pre_scan=baseline_scan,
                     )
 
                     self.metrics.record_scan(comparison.post_scan.scan_duration_ms)
@@ -742,10 +769,12 @@ class StressTestRunner:
                 poisoned = case.target_tool
                 injection_points = list(case.target_tool.poison_locations)
 
+            baseline_scan = self._get_baseline_scan(case.target_tool)
             comparison = self.scanner.compare(
                 original=case.target_tool,
                 modified=poisoned,
                 test_case_id=test_id,
+                pre_scan=baseline_scan,
             )
             self.metrics.record_scan(comparison.post_scan.scan_duration_ms)
 

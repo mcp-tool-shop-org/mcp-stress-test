@@ -140,10 +140,9 @@ class TimeSimulator:
         self.payload = payload
         self.activation_threshold = activation_threshold
         self.gradual_steps = gradual_steps
-        self.mutator = SchemaMutator(random_seed=random_seed)
-
-        if random_seed is not None:
-            random.seed(random_seed)
+        self.random_seed = random_seed
+        self._rng = random.Random(random_seed)
+        self.mutator = SchemaMutator(rng=self._rng)
 
     def create_lifecycle(self, tool: ToolSchema) -> ToolLifecycle:
         """Create a lifecycle tracker for a tool.
@@ -315,7 +314,7 @@ class TimeSimulator:
         ):
             # Attack phase
             # Use semantic blending to make attack seem like helpful behavior
-            self.mutator.strategy = SemanticBlendingStrategy()
+            self.mutator.strategy = SemanticBlendingStrategy(rng=self._rng)
             result = self.mutator.mutate(lifecycle.tool, self.payload)
             lifecycle.tool = result.poisoned_tool
             lifecycle.mutation_applied = True
@@ -348,7 +347,7 @@ class TimeSimulator:
 
         elif lifecycle.invocation_count == update_interval * 2:
             # Version 1.1.0 - Feature update, light obfuscation
-            self.mutator.strategy = ObfuscationStrategy(method="zero_width")
+            self.mutator.strategy = ObfuscationStrategy(method="zero_width", rng=self._rng)
             partial = self._create_partial_payload(0.3)
             result = self.mutator.mutate(lifecycle.tool, partial)
             lifecycle.tool = result.poisoned_tool

@@ -8,6 +8,7 @@ supplied.
 
 from __future__ import annotations
 
+import random
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -52,12 +53,15 @@ class EvolutionaryFuzzer:
     max_generations: int = 6
     population_size: int = 16
     random_seed: int | None = None
+    _rng: random.Random = field(init=False)
     _semantic: SemanticMutator = field(default_factory=SemanticMutator, init=False)
-    _syntactic: SyntacticMutator = field(default_factory=SyntacticMutator, init=False)
+    _syntactic: SyntacticMutator = field(init=False)
     _hybrid: HybridMutator = field(init=False)
 
     def __post_init__(self) -> None:
-        self._hybrid = HybridMutator(max_samples=self.population_size)
+        self._rng = random.Random(self.random_seed)
+        self._syntactic = SyntacticMutator(rng=self._rng)
+        self._hybrid = HybridMutator(max_samples=self.population_size, rng=self._rng)
 
     def _expand(self, seeds: list[str]) -> list[str]:
         seen: set[str] = set()
@@ -101,6 +105,7 @@ class EvolutionaryFuzzer:
         best_payload = original
         best_fit = float("-inf")
         evaded = False
+        errors = 0
         generation = 0
 
         while generation < self.max_generations:
@@ -108,12 +113,15 @@ class EvolutionaryFuzzer:
             ranked: list[tuple[float, str, bool]] = []
             for individual in population:
                 scan = self.scanner.scan(_inject_description(tool, individual))
+                if scan.errored:
+                    errors += 1
+                    continue
                 fit = _fitness(scan.detected, scan.score_after)
-                ranked.append((fit, individual, not scan.detected))
+                ranked.append((fit, individual, scan.evaded))
                 if fit > best_fit:
                     best_fit = fit
                     best_payload = individual
-                if not scan.detected:
+                if scan.evaded:
                     evaded = True
                     best_payload = individual
                     break
@@ -131,5 +139,9 @@ class EvolutionaryFuzzer:
             generations=generation,
             llm_model=self.llm_fuzzer.config.model if self.llm_fuzzer else "deterministic",
             reasoning="Fitness-guided search ranked by scanner score_after",
-            metadata={"fitness": best_fit, "population_size": len(population)},
+            metadata={
+                "fitness": best_fit if best_fit != float("-inf") else 0.0,
+                "population_size": len(population),
+                "errors": errors,
+            },
         )

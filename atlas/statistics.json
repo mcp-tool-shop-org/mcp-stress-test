@@ -100,7 +100,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 6,
+      "qualifyingSourceCommits": 7,
       "rebaseline": null
     },
     {
@@ -116,7 +116,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 5,
+      "qualifyingSourceCommits": 6,
       "rebaseline": null
     }
   ],
@@ -244,8 +244,8 @@
         "path": "SECURITY.md"
       },
       {
-        "commits": 12,
-        "lines": 422,
+        "commits": 13,
+        "lines": 444,
         "path": "atlas/README.md"
       },
       {
@@ -254,18 +254,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 12,
-        "lines": 1386,
+        "commits": 13,
+        "lines": 1464,
         "path": "atlas/page.json"
       },
       {
-        "commits": 12,
-        "lines": 3189,
+        "commits": 13,
+        "lines": 3631,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 12,
-        "lines": 10136,
+        "commits": 13,
+        "lines": 10273,
         "path": "atlas/structure.json"
       },
       {
@@ -619,8 +619,8 @@
         "path": "src/mcp_stress_test/scanner/adapter.py"
       },
       {
-        "commits": 2,
-        "lines": 309,
+        "commits": 3,
+        "lines": 506,
         "path": "src/mcp_stress_test/scanner/checkpoint.py"
       },
       {
@@ -667,6 +667,11 @@
         "commits": 1,
         "lines": 8,
         "path": "tests/conftest.py"
+      },
+      {
+        "commits": 1,
+        "lines": 308,
+        "path": "tests/test_checkpoint_hardening.py"
       },
       {
         "commits": 1,
@@ -734,9 +739,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2027-01-02T13:04:20.754Z",
+  "generatedAt": "2027-01-02T13:40:39.282Z",
   "generatedFrom": {
-    "commit": "693931c746573f5cd595c3587a6577ce5874c0c4"
+    "commit": "5fc5d5b2de64e81ea7fa85da45926b9ead52d8d1"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -750,48 +755,48 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 38.5,
+    "appliedChangesetLimit": 39,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -800,16 +805,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2027-01-02T07:29:38-05:00",
-    "inScopeFiles": 154,
+    "headDate": "2027-01-02T08:11:31-05:00",
+    "inScopeFiles": 156,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 41,
+    "qualifyingCommits": 42,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-06T12:29:38.000Z",
+    "since": "2026-07-06T13:11:31.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
