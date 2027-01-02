@@ -49,7 +49,7 @@
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "0762f3982b9664e51c96f156f01961834b235d9f19f43c3ec4a76e93d61e0666",
+          "hash": "a020965fbc214a2ccdfbfd9cb43ada4fe99e12731c1fe418040afd896906843c",
           "path": ".github/workflows/codeql.yml"
         },
         {
@@ -194,7 +194,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "66bbe0b47f17896ea0418e8c2d5522674d4fbd9d0131c53aadfcc5de0c6c6c68",
+          "hash": "efcb1ffa9d32f852701076f5f217f8172e73a1fa80748c9e8c195b480d9135ac",
           "path": "CHANGELOG.md"
         },
         {
@@ -214,7 +214,7 @@
           "path": "LICENSE"
         },
         {
-          "hash": "4efc82b149666496e9908a41964740d489a787c00d71e1fb01980e60e960af9a",
+          "hash": "5b3b755529e22d5bdf69a7af2d481d74f30190d0af8586fcfc7afb2def6be633",
           "path": "PRESS_RELEASE.md"
         },
         {
@@ -222,35 +222,35 @@
           "path": "PROPOSED_README.md"
         },
         {
-          "hash": "ed83990e756ea765c03fc045bef5808ecc9b3f1bb52950c33877738da820fcf8",
+          "hash": "76fa0a2ab67f1b69193b1779b7b0c3304330296df06ccb1be9447d966fc2c2b4",
           "path": "README.es.md"
         },
         {
-          "hash": "d4070be7c17d24eaed74f510663f0b6bb247f17d1f0a342055a0eb4f994753d2",
+          "hash": "3207f39b5ccd224da3926170af321f473104eda7e96060591d6b3e7d1d65596d",
           "path": "README.fr.md"
         },
         {
-          "hash": "6d0007b0761737b3ff9d360a5be4e48eb4e5dd820a8fe16189938531f2181f8c",
+          "hash": "a42b33e95aa17708e98d3188de184a487c5a57e5192bc20d8c179cdf95053d72",
           "path": "README.hi.md"
         },
         {
-          "hash": "e747033101d4dcd419c425b6dd9d792b43c4941f05b8ac59c87cdf50629a6845",
+          "hash": "e99ef3098221497dd9ee8d1b52c68dc66b6e7d6d99b7171d842ec2ca69b689da",
           "path": "README.it.md"
         },
         {
-          "hash": "76675c173db741013f9e9ba2e0f7497ae7ec7e10ca2351effac89df806a52a61",
+          "hash": "aae11fc3c243344cda12d9740a9df5b4f627cea81a66298cddea734988d898f2",
           "path": "README.ja.md"
         },
         {
-          "hash": "16c5fed67e2faf362f1c6e26758ac765c9acb592ec74b853f4a365d3faff6f6b",
+          "hash": "c273c134ceffd6ac6ea063ed773626d3b419435a9f11f522b81bf9c92990d05d",
           "path": "README.md"
         },
         {
-          "hash": "138705de311ca7ebe09ee2b91185827a63c51c0b7bddd855507c49601201bcb9",
+          "hash": "3d189c752c62d2a912ddad2c6eef032b095f20ee117d08db258b036fceb846cb",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "771386b9e22f7010faebd137fa6c6984567dd0d53e7a2989f1d19653a2eaeef7",
+          "hash": "9e41d966cf0732f10c3153526de8dd7490e90c8485f994f0bfc80c0692f7bb6b",
           "path": "README.zh.md"
         },
         {
@@ -286,15 +286,11 @@
           "path": "logo.png"
         },
         {
-          "hash": "94c6d25ebcecf2f7069cb8c3d6dc2fade59e38691851f0854e3b01173380a90c",
+          "hash": "2b17f2e209a585aec53bafc203f9f06d7774d725d35e627c97388d5d105ee7c5",
           "path": "pyproject.toml"
         },
         {
-          "hash": "95c4653ddb09c896f4076266ee01bc92ad4bbc6fff66ba027f7c9994344f2b49",
-          "path": "reqs.tmp"
-        },
-        {
-          "hash": "857aafda39e5171d1ac45bea03851451fabc26cc38ef08c655c39e2cbd096832",
+          "hash": "76f6a3d2b727a6bc2bcfc263be0a7cde90adb5f21897cc2a078a8d3e169dcbf9",
           "path": "uv.lock"
         }
       ],
@@ -373,11 +369,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "af964a1a16d203dc42af44dea80ec6ed85886370d01e9fd38415ba11d1f18d87",
+          "hash": "1df41040f9a44779ef6c000247e826dfe76a9979e741a4b2bcec6e4ce95b5ccc",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "843f60ff32ea5d1add98a0c8a86664863d882fd56cee04f0cc76f5703e99dda1",
+          "hash": "5cc1e38faddd51202499e29a26c0c5773dec752d9a4332a78fe178dd7d3fd757",
           "path": "site/package.json"
         },
         {
@@ -434,11 +430,11 @@
           "path": "site/src/content/docs/handbook/index.md"
         },
         {
-          "hash": "8fe2495b363919aeac8ec7a2bd75c1a18ceb1d0c8b16682381bc159fd93c7df8",
+          "hash": "502235404b8a0a72db36baeb27301eb4306337cd1f9049c4a82cecaa006f50d1",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
-          "hash": "85ebe0769d48ae0ae8810dcf793dceeffb1d4b50057ba366ab0ea66202a9d3ee",
+          "hash": "0427aca666e32a1a71b093a2120c51a2615f406bfe0d8dc3c15437ab6be4bc5d",
           "path": "site/src/content/docs/handbook/usage.md"
         },
         {
@@ -547,7 +543,7 @@
         },
         {
           "constantOnly": true,
-          "hash": "034ab1231a2d2c24ffdc0ca43185b2ea781d49344dd2bbb5619699e2a89ae2fb",
+          "hash": "a81c15f7fcc84731bf20755218c9d3c2c17c6ca89edcd3d53d8823ee43fbd035",
           "importNames": [
             {
               "form": "import",
@@ -576,7 +572,7 @@
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "51d012e49bcba75b105bdc8aa7a6d1a6733a00ace857b24423c75215ebcff631",
+          "hash": "fb1355c43e5f2f3801b1ef99e36afc4c691bc8795da23cecadd56c95b251a7a7",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -605,7 +601,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "d0f1b9c0234d50b7b57a050f29559ecd3dde31600ce68b2b2f837579588461e2",
+          "hash": "71332d7e8dcc4acf003fa0b6a6a6b02bd84756a7860c516dfaaeb3456fe1c2dc",
           "importsFiles": [
             "src/mcp_stress_test/models.py"
           ],
@@ -744,15 +740,15 @@
             {
               "in": "chain_execute",
               "kind": "raise",
-              "line": 152
+              "line": 159
             },
             {
               "in": "chain_execute",
               "kind": "raise",
-              "line": 154
+              "line": 161
             }
           ],
-          "hash": "aa00ce2e9d31ed5eda8dd5b37f6a40fa3ecda8f51f62242eb0ff0580e2b39c47",
+          "hash": "e688f50bc637a39decf5b6413ee63a9ef49c7f9b114acaff6fb0dca873d6be3f",
           "importOrder": [
             "src/mcp_stress_test/cli/quality_gate.py",
             "src/mcp_stress_test/chains/library.py",
@@ -785,10 +781,10 @@
             {
               "in": "fuzz_evasion",
               "kind": "except",
-              "line": 141
+              "line": 150
             }
           ],
-          "hash": "afce6530738ccec9a6c1c8e0568fb081e6168a7321642eb1a822601edcaa0d58",
+          "hash": "107319d7f49df208232134bacc81b169271ddb06defcd2183845d85012e6d3f6",
           "importOrder": [
             "src/mcp_stress_test/core/config.py",
             "src/mcp_stress_test/fuzzing/llm_fuzzer.py",
@@ -974,30 +970,30 @@
             {
               "in": "scan_batch",
               "kind": "raise",
-              "line": 194
+              "line": 208
             },
             {
               "in": "scan_batch",
               "kind": "raise",
-              "line": 199
+              "line": 213
             },
             {
               "in": "scan_batch",
               "kind": "raise",
-              "line": 201
+              "line": 215
             },
             {
               "in": "scan_batch",
               "kind": "except",
-              "line": 252
+              "line": 266
             },
             {
               "in": "scan_batch",
               "kind": "raise",
-              "line": 281
+              "line": 295
             }
           ],
-          "hash": "bca5437beaa56311f8dcde99d4e55058bdaad6ebe3c94aa071fe3c4f3efb86f3",
+          "hash": "a590ce1e39adef2d6b6f480bee9939efc8c19b2f88c4bbf9b4736ec8d03b0bc5",
           "importsFiles": [
             "src/mcp_stress_test/cli/quality_gate.py",
             "src/mcp_stress_test/cli/scanner_resolve.py",
@@ -1142,25 +1138,30 @@
             {
               "in": "resolve_scanner",
               "kind": "raise",
-              "line": 37
+              "line": 34
             },
             {
               "in": "resolve_scanner",
               "kind": "raise",
-              "line": 42
+              "line": 41
+            },
+            {
+              "in": "resolve_scanner",
+              "kind": "raise",
+              "line": 47
             },
             {
               "in": "require_scanner_available",
               "kind": "raise",
-              "line": 70
+              "line": 80
             },
             {
               "in": "raise_if_scan_error",
               "kind": "raise",
-              "line": 84
+              "line": 94
             }
           ],
-          "hash": "ecfde8ae6817b04e43da4074f1f8708e0882887fe69dbd66baf6291e4f1870cc",
+          "hash": "d0f01061096f3b5ea52c3d2e14fa6892d57976d98c3ff61ed8fc219ebb6299b7",
           "importsFiles": [
             "src/mcp_stress_test/scanners/cli_adapter.py",
             "src/mcp_stress_test/scanners/mock.py",
@@ -1522,7 +1523,7 @@
           "path": "src/mcp_stress_test/patterns/data/tools.json"
         },
         {
-          "hash": "23aacf800c6b7ab38513a19e3dc2e83e5ee1dbfb3b50fdc9f1357e7c0a717335",
+          "hash": "2f33931943afeb4e2c10442cfe54c1ab623e637e1cad6f7aa55a80e96c2868f8",
           "importOrder": [
             "src/mcp_stress_test/models.py",
             "src/mcp_stress_test/patterns/payloads.py",
@@ -2166,7 +2167,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 9,
+      "testedBy": 10,
       "unresolvedSites": 0
     },
     {
@@ -2204,11 +2205,47 @@
         },
         {
           "exports": [
+            "ollama_offline"
+          ],
+          "hash": "20914c103108adf5c13eed2d6906ead9e4666c91ce074af8149e377c618075a3",
+          "importOrder": [
+            "src/mcp_stress_test/chains/__init__.py",
+            "src/mcp_stress_test/chains/library.py",
+            "src/mcp_stress_test/cli/main.py",
+            "src/mcp_stress_test/cli/scanner_resolve.py",
+            "src/mcp_stress_test/patterns/__init__.py",
+            "src/mcp_stress_test/scanners/__init__.py",
+            "src/mcp_stress_test/scanners/cli_adapter.py",
+            "src/mcp_stress_test/scanners/mock.py",
+            "src/mcp_stress_test/fuzzing/__init__.py",
+            "src/mcp_stress_test/fuzzing/llm_fuzzer.py"
+          ],
+          "importsFiles": [
+            "src/mcp_stress_test/chains/__init__.py",
+            "src/mcp_stress_test/chains/library.py",
+            "src/mcp_stress_test/cli/main.py",
+            "src/mcp_stress_test/cli/scanner_resolve.py",
+            "src/mcp_stress_test/fuzzing/__init__.py",
+            "src/mcp_stress_test/fuzzing/llm_fuzzer.py",
+            "src/mcp_stress_test/patterns/__init__.py",
+            "src/mcp_stress_test/scanners/__init__.py",
+            "src/mcp_stress_test/scanners/cli_adapter.py",
+            "src/mcp_stress_test/scanners/mock.py"
+          ],
+          "names": [
+            "site/src/site-config.ts"
+          ],
+          "path": "tests/test_cli_docs_contract.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
             "test_fuzz_cli_corpus",
             "test_fuzz_mutations_corpus",
             "test_fuzz_parsers_corpus"
           ],
-          "hash": "d13247793f0e4e43f2bfb97533bf61a17f996c9d7c14e781be73c3a583204698",
+          "hash": "a8154e1269d1d0dd6cfc1e971bed19bc1fa560af85324049837b5ab844e58e14",
           "names": [
             "fuzz/fuzz_cli.py",
             "fuzz/fuzz_mutations.py",
@@ -2659,7 +2696,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 12
+          "files": 13
         }
       ],
       "readers": [],
@@ -2712,7 +2749,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 12,
+          "files": 13,
           "job": "test",
           "junit": true,
           "runner": "pytest",
@@ -3310,7 +3347,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 12
+          "files": 13
         }
       ],
       "readers": [],
@@ -3425,7 +3462,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 12,
+          "files": 13,
           "job": "test",
           "runner": "pytest",
           "step": "Run tests"
@@ -3618,10 +3655,22 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "d047d72e04a3c12c0b898b3d503435a058dbca31",
+    "commit": "ce43fce31f72f716611f56892bcc4ccd95bbd0d8",
     "tracked": 144
   },
   "landings": [
+    {
+      "readers": [
+        {
+          "by": "tests/test_cli_docs_contract.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "PRESS_RELEASE.md",
+      "writers": []
+    },
     {
       "readers": [
         {
@@ -3660,9 +3709,27 @@
           "by": "site/astro.config.mjs",
           "call": "autogenerate",
           "confidence": "ast"
+        },
+        {
+          "by": "tests/test_cli_docs_contract.py",
+          "call": "glob",
+          "confidence": "ast",
+          "fromTests": true
         }
       ],
       "target": "site/src/content/docs/handbook",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/test_cli_docs_contract.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "site/src/site-config.ts",
       "writers": []
     },
     {
@@ -3762,6 +3829,18 @@
       ],
       "target": "src/mcp_stress_test/patterns/data/tools.json",
       "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/test_cli_docs_contract.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "src/mcp_stress_test/patterns/library.py",
+      "writers": []
     }
   ],
   "manifests": [
@@ -3792,8 +3871,8 @@
       "manifest": "site/package.json",
       "name": "@mcptoolshop/site-theme",
       "purl": "pkg:npm/%40mcptoolshop/site-theme",
-      "range": "^2.2.0",
-      "version": "2.2.0",
+      "range": "^2.4.3",
+      "version": "2.4.3",
       "versionFrom": "site/package-lock.json"
     },
     {
@@ -3831,6 +3910,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 12,
+  "testFiles": 13,
   "unassigned": []
 }
