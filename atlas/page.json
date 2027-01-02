@@ -52,8 +52,8 @@
       }
     ],
     "since": {
-      "commit": "802639e28e040dca36226d215e2833ea5abac75b",
-      "generatedAt": "2027-01-02T13:55:15.379Z"
+      "commit": "4a80c54eac98dea6749275e5a50bd2be9b02f570",
+      "generatedAt": "2027-01-02T14:28:51.667Z"
     },
     "unchanged": true
   },
@@ -62,9 +62,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "4a80c54eac98dea6749275e5a50bd2be9b02f570",
+  "commit": "9000c71aaa70908643c2574e7c4e40eec72fe45c",
   "defaultBranch": "main",
-  "derived": "7 parts, mostly Python (87 files), Astro (2), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 6 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.",
+  "derived": "7 parts, mostly Python (88 files), Astro (2), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 6 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.",
   "doors": [
     {
       "checks": [
@@ -103,7 +103,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 19
+          "files": 20
         }
       ],
       "runs": [
@@ -164,7 +164,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 19
+          "files": 20
         }
       ],
       "runs": [
@@ -302,7 +302,7 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2027-01-02T14:28:51.667Z",
+  "generatedAt": "2027-01-02T14:45:48.511Z",
   "limits": [
     "3 imports could not be resolved: `tests/test_fuzz_corpus.py` imports a path built at run time; `tests/test_operator_contract.py` imports a path built at run time, twice.",
     "7 reads use paths built at run time and are not named here.",
@@ -333,10 +333,10 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 19,
+  "testFiles": 20,
   "testedBy": {
     "site": 0,
-    "src": 15
+    "src": 16
   },
   "testedCodeParts": 2,
   "unnamedWrites": 0,

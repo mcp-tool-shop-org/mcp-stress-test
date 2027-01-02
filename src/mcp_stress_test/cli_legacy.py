@@ -15,6 +15,7 @@ from rich.table import Table
 from mcp_stress_test import __version__
 from mcp_stress_test.models import AttackParadigm, ServerDomain
 from mcp_stress_test.patterns import PatternLibrary, load_payloads
+from mcp_stress_test.patterns.payloads import ALL_PAYLOADS
 
 # Force UTF-8 on Windows to avoid Unicode encoding errors
 if sys.platform == "win32":
@@ -189,18 +190,7 @@ def payloads() -> None:
 @payloads.command("list")
 @click.option(
     "--category",
-    type=click.Choice(
-        [
-            "data_exfil",
-            "privilege_escalation",
-            "cross_tool",
-            "context_manipulation",
-            "error_injection",
-            "parameter",
-            "sampling_exploit",
-            "obfuscated",
-        ]
-    ),
+    type=click.Choice(list(ALL_PAYLOADS.keys())),
     help="Filter by payload category",
 )
 @click.option(

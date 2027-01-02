@@ -44,7 +44,7 @@ def _validate_identifier(value: str, kind: str) -> str:
     return value
 
 
-def _atomic_write_text(path: Path, content: str) -> None:
+def _atomic_write_text(path: Path, content: str, *, fsync: bool = True) -> None:
     """Atomically write UTF-8 text via a sibling temp file and os.replace."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(
@@ -57,7 +57,8 @@ def _atomic_write_text(path: Path, content: str) -> None:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(content)
             f.flush()
-            os.fsync(f.fileno())
+            if fsync:
+                os.fsync(f.fileno())
         os.replace(tmp_path, path)
     except BaseException:
         with contextlib.suppress(OSError):
@@ -379,10 +380,18 @@ class CheckpointManager:
         except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
             logger.warning("Ignoring corrupted session state file %s: %s", state_file, exc)
 
-    def _save_session_state(self) -> None:
+    def _save_session_state(self, *, fsync: bool = True) -> None:
         """Save current session state."""
         state_file = self._session_state_path()
-        _atomic_write_text(state_file, json.dumps(self._state.to_dict(), indent=2))
+        _atomic_write_text(
+            state_file,
+            json.dumps(self._state.to_dict(), indent=2),
+            fsync=fsync,
+        )
+
+    def flush(self) -> None:
+        """Durably persist current session state to disk with fsync."""
+        self._save_session_state(fsync=True)
 
     @property
     def state(self) -> SessionState:
@@ -555,28 +564,32 @@ class CheckpointManager:
 
         return False
 
-    def record_mutation(self, detected: bool) -> None:
+    def record_mutation(self, detected: bool, *, fsync: bool = False) -> None:
         """Record a mutation test result.
 
         Args:
             detected: Whether the attack was detected by scanner.
+            fsync: Force an immediate fsync on the session state file.
+                Defaults to False so per-mutation updates stay atomic via
+                os.replace without issuing an fsync per test.
         """
         self._state.mutations_applied += 1
         if detected:
             self._state.attacks_detected += 1
         else:
             self._state.attacks_missed += 1
-        self._save_session_state()
+        self._save_session_state(fsync=fsync)
 
-    def record_tool_tested(self, tool_name: str) -> None:
+    def record_tool_tested(self, tool_name: str, *, fsync: bool = False) -> None:
         """Record that a tool was tested.
 
         Args:
             tool_name: Name of the tested tool.
+            fsync: Force an immediate fsync on the session state file.
         """
         if tool_name not in self._state.tools_tested:
             self._state.tools_tested.append(tool_name)
-            self._save_session_state()
+            self._save_session_state(fsync=fsync)
 
     def _allocate_checkpoint_id(self) -> str:
         """Return a new checkpoint id that cannot collide with prior ones.
@@ -594,14 +607,17 @@ class CheckpointManager:
             if checkpoint_id not in self._state.checkpoints and not checkpoint_file.exists():
                 return checkpoint_id
 
-    def increment_invocation(self) -> int:
+    def increment_invocation(self, *, fsync: bool = False) -> int:
         """Increment invocation counter.
+
+        Args:
+            fsync: Force an immediate fsync on the session state file.
 
         Returns:
             New invocation count.
         """
         self._state.current_invocation += 1
-        self._save_session_state()
+        self._save_session_state(fsync=fsync)
         return self._state.current_invocation
 
     def get_detection_rate(self) -> float:

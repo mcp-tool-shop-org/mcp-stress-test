@@ -8,18 +8,11 @@ import click
 from rich.console import Console
 from rich.table import Table
 
+from mcp_stress_test.patterns.payloads import ALL_PAYLOADS
+
 console = Console()
 
-_PAYLOAD_CATEGORIES = [
-    "data_exfil",
-    "privilege_escalation",
-    "cross_tool",
-    "context_manipulation",
-    "error_injection",
-    "parameter",
-    "sampling_exploit",
-    "obfuscated",
-]
+_PAYLOAD_CATEGORIES = list(ALL_PAYLOADS.keys())
 
 
 @click.group("payloads")
