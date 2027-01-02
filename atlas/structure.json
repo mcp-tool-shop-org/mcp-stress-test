@@ -870,9 +870,14 @@
             "payloads_group",
             "payloads_list"
           ],
-          "hash": "b25caeda0ac00ed997f57b6128814e43a26614a627e660abf0f7e1a9da0c4db3",
-          "importsFiles": [
+          "hash": "64c73799f9ff447b0591e8e0e0600c844794510f60a3a10d9c3c81b3122e0053",
+          "importOrder": [
+            "src/mcp_stress_test/patterns/payloads.py",
             "src/mcp_stress_test/patterns/__init__.py"
+          ],
+          "importsFiles": [
+            "src/mcp_stress_test/patterns/__init__.py",
+            "src/mcp_stress_test/patterns/payloads.py"
           ],
           "path": "src/mcp_stress_test/cli/commands/payloads.py"
         },
@@ -1271,49 +1276,50 @@
             {
               "in": "attack_mutate",
               "kind": "raise",
-              "line": 427
+              "line": 417
             },
             {
               "in": "attack_simulate",
               "kind": "raise",
-              "line": 535
+              "line": 525
             },
             {
               "in": "stress_compare",
               "kind": "raise",
-              "line": 776
+              "line": 766
             },
             {
               "in": "checkpoint_restore",
               "kind": "except",
-              "line": 1061
+              "line": 1051
             },
             {
               "in": "run_farm",
               "kind": "except",
-              "line": 1219
+              "line": 1209
             },
             {
               "in": "poison_tool",
               "kind": "raise",
-              "line": 1350
+              "line": 1340
             },
             {
               "in": "server_call",
               "kind": "except",
-              "line": 1406
+              "line": 1396
             },
             {
               "in": "call_tool",
               "kind": "raise",
-              "line": 1420
+              "line": 1410
             }
           ],
-          "hash": "52deded2f3058f95354f6f79a1df64638fa946ac0811e9c17af0b5318f4673fc",
+          "hash": "98c00e5048d54e390087dbab7b5bc6aa238578ceb57d5261516e6fe3dd5acd8b",
           "importOrder": [
             "src/mcp_stress_test/__init__.py",
             "src/mcp_stress_test/models.py",
             "src/mcp_stress_test/patterns/__init__.py",
+            "src/mcp_stress_test/patterns/payloads.py",
             "src/mcp_stress_test/generator/__init__.py",
             "src/mcp_stress_test/generator/strategies.py",
             "src/mcp_stress_test/cli/commands/stress.py",
@@ -1328,6 +1334,7 @@
             "src/mcp_stress_test/generator/strategies.py",
             "src/mcp_stress_test/models.py",
             "src/mcp_stress_test/patterns/__init__.py",
+            "src/mcp_stress_test/patterns/payloads.py",
             "src/mcp_stress_test/scanner/__init__.py",
             "src/mcp_stress_test/scanner/checkpoint.py",
             "src/mcp_stress_test/servers/__init__.py"
@@ -1762,102 +1769,87 @@
             {
               "in": "_atomic_write_text",
               "kind": "except",
-              "line": 62
+              "line": 63
             },
             {
               "in": "_atomic_write_text",
               "kind": "raise",
-              "line": 65
+              "line": 66
             },
             {
               "in": "thaw",
               "kind": "raise",
-              "line": 180
+              "line": 181
             },
             {
               "in": "thaw",
               "kind": "except",
-              "line": 183
-            },
-            {
-              "in": "thaw",
-              "kind": "raise",
               "line": 184
             },
             {
               "in": "thaw",
               "kind": "raise",
-              "line": 186
+              "line": 185
             },
             {
               "in": "thaw",
               "kind": "raise",
-              "line": 189
+              "line": 187
             },
             {
               "in": "thaw",
               "kind": "raise",
-              "line": 192
+              "line": 190
             },
             {
               "in": "thaw",
               "kind": "raise",
-              "line": 195
+              "line": 193
+            },
+            {
+              "in": "thaw",
+              "kind": "raise",
+              "line": 196
             },
             {
               "in": "list",
               "kind": "except",
-              "line": 203
+              "line": 204
             },
             {
               "in": "_load_cwm_module",
               "kind": "except",
-              "line": 215
+              "line": 216
             },
             {
               "in": "freeze",
               "kind": "except",
-              "line": 247
+              "line": 248
             },
             {
               "in": "list",
               "kind": "except",
-              "line": 271
+              "line": 272
             },
             {
               "in": "_safe_storage_path",
               "kind": "raise",
-              "line": 345
+              "line": 346
             },
             {
               "in": "_safe_storage_path",
               "kind": "raise",
-              "line": 349
+              "line": 350
             },
             {
               "in": "_load_session_state",
               "kind": "except",
-              "line": 379
+              "line": 380
             },
             {
               "in": "create_checkpoint",
               "kind": "except",
-              "line": 426
-            },
-            {
-              "in": "restore_checkpoint",
-              "kind": "raise",
-              "line": 459
-            },
-            {
-              "in": "restore_checkpoint",
-              "kind": "raise",
-              "line": 464
-            },
-            {
-              "in": "restore_checkpoint",
-              "kind": "except",
-              "line": 466
+              "line": 435
             },
             {
               "in": "restore_checkpoint",
@@ -1867,17 +1859,22 @@
             {
               "in": "restore_checkpoint",
               "kind": "raise",
-              "line": 474
+              "line": 473
             },
             {
               "in": "restore_checkpoint",
               "kind": "except",
-              "line": 480
+              "line": 475
             },
             {
               "in": "restore_checkpoint",
               "kind": "raise",
-              "line": 486
+              "line": 477
+            },
+            {
+              "in": "restore_checkpoint",
+              "kind": "raise",
+              "line": 483
             },
             {
               "in": "restore_checkpoint",
@@ -1887,17 +1884,22 @@
             {
               "in": "restore_checkpoint",
               "kind": "raise",
-              "line": 492
+              "line": 495
+            },
+            {
+              "in": "restore_checkpoint",
+              "kind": "except",
+              "line": 498
             },
             {
               "in": "restore_checkpoint",
               "kind": "raise",
-              "line": 493
+              "line": 501
             },
             {
-              "in": "list_checkpoints",
-              "kind": "except",
-              "line": 515
+              "in": "restore_checkpoint",
+              "kind": "raise",
+              "line": 502
             },
             {
               "in": "list_checkpoints",
@@ -1905,32 +1907,37 @@
               "line": 524
             },
             {
+              "in": "list_checkpoints",
+              "kind": "except",
+              "line": 533
+            },
+            {
               "in": "cleanup",
               "kind": "raise",
-              "line": 650
+              "line": 666
             },
             {
               "in": "_cwm_freeze",
               "kind": "except",
-              "line": 732
+              "line": 748
             },
             {
               "in": "_cwm_thaw",
               "kind": "except",
-              "line": 747
+              "line": 763
             },
             {
               "in": "__next__",
               "kind": "raise",
-              "line": 777
+              "line": 793
             },
             {
               "in": "jump_to",
               "kind": "raise",
-              "line": 804
+              "line": 820
             }
           ],
-          "hash": "a6bbaa13ec9021d8280b42652fa4e4ce706d084662dce27adcd04c27c887057d",
+          "hash": "4e1f263fd9bcbe99759dfee3f1e720c01729aadde9def65cf0f78a503225a5d9",
           "importsFiles": [
             "src/mcp_stress_test/core/data_paths.py",
             "src/mcp_stress_test/models.py"
@@ -2461,7 +2468,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 15,
+      "testedBy": 16,
       "unresolvedSites": 0
     },
     {
@@ -2818,6 +2825,21 @@
           "testFramework": "pytest"
         },
         {
+          "hash": "48ed9ce1ab92909247908a519312aa79526e00926960147bf520a5da791faa96",
+          "importsFiles": [
+            "src/mcp_stress_test/cli/commands/payloads.py",
+            "src/mcp_stress_test/cli/main.py",
+            "src/mcp_stress_test/cli_legacy.py",
+            "src/mcp_stress_test/models.py",
+            "src/mcp_stress_test/patterns/payloads.py",
+            "src/mcp_stress_test/scanner/checkpoint.py",
+            "src/mcp_stress_test/scanner/runner.py"
+          ],
+          "path": "tests/test_wave_az_regressions.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
           "exports": [
             "ollama_offline"
           ],
@@ -3127,7 +3149,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 19
+          "files": 20
         }
       ],
       "readers": [],
@@ -3222,7 +3244,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 19,
+          "files": 20,
           "job": "test",
           "junit": true,
           "runner": "pytest",
@@ -3828,7 +3850,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 19
+          "files": 20
         }
       ],
       "readers": [],
@@ -3943,7 +3965,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 19,
+          "files": 20,
           "job": "test",
           "runner": "pytest",
           "step": "Run tests"
@@ -4136,8 +4158,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "4a80c54eac98dea6749275e5a50bd2be9b02f570",
-    "tracked": 153
+    "commit": "9000c71aaa70908643c2574e7c4e40eec72fe45c",
+    "tracked": 154
   },
   "landings": [
     {
@@ -4493,6 +4515,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 19,
+  "testFiles": 20,
   "unassigned": []
 }
