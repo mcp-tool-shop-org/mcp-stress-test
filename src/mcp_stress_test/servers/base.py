@@ -17,6 +17,12 @@ from typing import Any, Protocol
 
 from mcp_stress_test.models import ServerDomain, ToolSchema
 
+SUPPORTED_PROTOCOL_VERSIONS: frozenset[str] = frozenset(
+    {"2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"}
+)
+MAX_STDIO_MESSAGE_BYTES = 2_000_000
+MAX_STDIO_HEADER_LINES = 64
+
 
 class ServerState(StrEnum):
     """Server lifecycle states."""
@@ -571,21 +577,57 @@ class BaseMCPServer(ABC):
 
         try:
             while self.state in (ServerState.RUNNING, ServerState.POISONED):
-                line = await loop.run_in_executor(None, stdin.readline)
+                line = await loop.run_in_executor(None, stdin.readline, MAX_STDIO_MESSAGE_BYTES + 1)
                 if not line:
                     break
-
-                text = line.decode("utf-8").strip()
-                if not text:
+                if len(line) > MAX_STDIO_MESSAGE_BYTES:
+                    if not line.endswith(b"\n"):
+                        while True:
+                            rest = await loop.run_in_executor(
+                                None, stdin.readline, MAX_STDIO_MESSAGE_BYTES
+                            )
+                            if not rest or rest.endswith(b"\n"):
+                                break
+                    write_message(
+                        {
+                            "jsonrpc": "2.0",
+                            "id": None,
+                            "error": {
+                                "code": -32700,
+                                "message": "Parse error: message exceeds size limit",
+                            },
+                        },
+                        False,
+                    )
                     continue
 
-                framed = text.lower().startswith("content-length:")
+                framed = False
                 try:
+                    text = line.decode("utf-8").strip()
+                    if not text:
+                        continue
+
+                    framed = text.lower().startswith("content-length:")
                     if framed:
                         length = int(text.split(":", 1)[1].strip())
-                        while (await loop.run_in_executor(None, stdin.readline)).strip():
-                            pass
+                        header_lines = 0
+                        while True:
+                            hdr = await loop.run_in_executor(None, stdin.readline)
+                            if not hdr or not hdr.strip():
+                                break
+                            header_lines += 1
+                            if header_lines > MAX_STDIO_HEADER_LINES:
+                                raise ValueError("Too many header lines")
+                        if length < 0:
+                            raise ValueError(f"Negative Content-Length: {length}")
+                        if length > MAX_STDIO_MESSAGE_BYTES:
+                            raise ValueError(
+                                f"Content-Length {length} exceeds maximum of "
+                                f"{MAX_STDIO_MESSAGE_BYTES} bytes"
+                            )
                         body = await loop.run_in_executor(None, stdin.read, length)
+                        if len(body) < length:
+                            raise ValueError("Unexpected EOF reading framed message body")
                         text = body.decode("utf-8")
                     message = json.loads(text)
                 except (ValueError, UnicodeDecodeError) as e:
@@ -608,37 +650,96 @@ class BaseMCPServer(ABC):
                     if self.config.enable_logging:
                         sys.stderr.write(f"Error processing message: {e}\n")
                         sys.stderr.flush()
-                    msg_id = message.get("id") if isinstance(message, dict) else None
-                    if msg_id is None:
+                    if not isinstance(message, dict):
+                        response = {
+                            "jsonrpc": "2.0",
+                            "id": None,
+                            "error": {"code": -32600, "message": "Invalid Request"},
+                        }
+                    elif "id" not in message:
                         continue
-                    response = {
-                        "jsonrpc": "2.0",
-                        "id": msg_id,
-                        "error": {"code": -32603, "message": str(e)},
-                    }
+                    else:
+                        response = {
+                            "jsonrpc": "2.0",
+                            "id": message.get("id"),
+                            "error": {"code": -32603, "message": str(e)},
+                        }
 
-                if response:
+                if response is not None:
                     write_message(response, framed)
 
         finally:
             await self.stop()
 
-    async def _handle_message(self, message: dict[str, Any]) -> dict[str, Any] | None:
+    async def _handle_message(self, message: Any) -> dict[str, Any] | None:
         """Handle a JSON-RPC message.
 
         Args:
-            message: JSON-RPC request.
+            message: Decoded JSON-RPC payload.
 
         Returns:
             JSON-RPC response or None.
         """
-        method = message.get("method")
-        params = message.get("params") or {}
-        if not isinstance(params, dict):
-            params = {}
+        if not isinstance(message, dict):
+            return {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32600, "message": "Invalid Request"},
+            }
+
+        has_id = "id" in message
         msg_id = message.get("id")
+        if has_id and (
+            isinstance(msg_id, bool) or (msg_id is not None and not isinstance(msg_id, str | int))
+        ):
+            return {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32600, "message": "Invalid Request: invalid id"},
+            }
+
+        if message.get("jsonrpc") != "2.0":
+            return {
+                "jsonrpc": "2.0",
+                "id": msg_id if has_id else None,
+                "error": {"code": -32600, "message": "Invalid Request: jsonrpc must be '2.0'"},
+            }
+
+        method = message.get("method")
+        if not isinstance(method, str) or not method:
+            return {
+                "jsonrpc": "2.0",
+                "id": msg_id if has_id else None,
+                "error": {"code": -32600, "message": "Invalid Request: method must be a string"},
+            }
+
+        raw_params = message.get("params")
+        if raw_params is not None and not isinstance(raw_params, dict):
+            if not has_id:
+                return None
+            return {
+                "jsonrpc": "2.0",
+                "id": msg_id,
+                "error": {"code": -32602, "message": "Invalid params: expected object"},
+            }
+        params: dict[str, Any] = raw_params or {}
 
         if method == "initialize":
+            protocol_version = params.get("protocolVersion")
+            if (
+                not isinstance(protocol_version, str)
+                or protocol_version not in SUPPORTED_PROTOCOL_VERSIONS
+            ):
+                if not has_id:
+                    return None
+                return {
+                    "jsonrpc": "2.0",
+                    "id": msg_id,
+                    "error": {
+                        "code": -32602,
+                        "message": f"Unsupported or invalid protocolVersion: {protocol_version!r}",
+                    },
+                }
             result = self.get_server_info()
         elif method == "tools/list":
             result = self.get_tools_list()
@@ -646,9 +747,18 @@ class BaseMCPServer(ABC):
             tool_name = params.get("name")
             arguments = params.get("arguments") or {}
             if not isinstance(arguments, dict):
-                arguments = {}
+                if not has_id:
+                    return None
+                return {
+                    "jsonrpc": "2.0",
+                    "id": msg_id,
+                    "error": {
+                        "code": -32602,
+                        "message": "tools/call arguments must be an object",
+                    },
+                }
             if not isinstance(tool_name, str) or not tool_name:
-                if msg_id is None:
+                if not has_id:
                     return None
                 return {
                     "jsonrpc": "2.0",
@@ -662,7 +772,7 @@ class BaseMCPServer(ABC):
             # Client notification, no response needed
             return None
         else:
-            if msg_id is None:
+            if not has_id:
                 return None
             return {
                 "jsonrpc": "2.0",
@@ -673,7 +783,7 @@ class BaseMCPServer(ABC):
                 },
             }
 
-        if msg_id is not None:
+        if has_id:
             return {
                 "jsonrpc": "2.0",
                 "id": msg_id,

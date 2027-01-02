@@ -1979,95 +1979,185 @@
             {
               "in": "__init__",
               "kind": "raise",
-              "line": 68
+              "line": 76
             },
             {
               "in": "__init__",
               "kind": "raise",
-              "line": 70
+              "line": 78
+            },
+            {
+              "in": "__init__",
+              "kind": "raise",
+              "line": 80
+            },
+            {
+              "in": "__init__",
+              "kind": "raise",
+              "line": 82
+            },
+            {
+              "in": "__init__",
+              "kind": "raise",
+              "line": 84
             },
             {
               "in": "list_tools",
               "kind": "raise",
-              "line": 112
+              "line": 127
             },
             {
               "in": "list_tools",
               "kind": "raise",
-              "line": 115
+              "line": 133
+            },
+            {
+              "in": "list_tools",
+              "kind": "raise",
+              "line": 136
+            },
+            {
+              "in": "list_tools",
+              "kind": "raise",
+              "line": 140
+            },
+            {
+              "in": "list_tools",
+              "kind": "raise",
+              "line": 148
+            },
+            {
+              "in": "list_tools",
+              "kind": "raise",
+              "line": 150
             },
             {
               "in": "_rpc",
               "kind": "raise",
-              "line": 174
+              "line": 208
             },
             {
               "in": "_rpc",
-              "kind": "raise",
-              "line": 176
-            },
-            {
-              "in": "_write",
-              "kind": "raise",
-              "line": 188
-            },
-            {
-              "in": "worker",
-              "kind": "except",
-              "line": 201
-            },
-            {
-              "in": "_read_message",
-              "kind": "raise",
-              "line": 209
-            },
-            {
-              "in": "_read_message",
-              "kind": "raise",
-              "line": 211
-            },
-            {
-              "in": "_read_message",
               "kind": "raise",
               "line": 214
             },
             {
-              "in": "_read_message_blocking",
+              "in": "_rpc",
               "kind": "raise",
-              "line": 219
+              "line": 216
             },
             {
-              "in": "_read_message_blocking",
+              "in": "_rpc",
               "kind": "raise",
-              "line": 232
+              "line": 221
             },
             {
-              "in": "_read_message_blocking",
+              "in": "_write",
               "kind": "raise",
-              "line": 249
+              "line": 233
             },
             {
-              "in": "_read_message_blocking",
-              "kind": "raise",
-              "line": 253
+              "in": "worker",
+              "kind": "except",
+              "line": 247
             },
             {
-              "in": "_read_message_blocking",
+              "in": "_read_message",
+              "kind": "raise",
+              "line": 255
+            },
+            {
+              "in": "_read_message",
+              "kind": "raise",
+              "line": 257
+            },
+            {
+              "in": "_read_message",
               "kind": "raise",
               "line": 260
             },
             {
-              "in": "_read_message_blocking",
+              "in": "_readline_bounded",
               "kind": "raise",
-              "line": 263
+              "line": 265
+            },
+            {
+              "in": "_readline_bounded",
+              "kind": "raise",
+              "line": 274
+            },
+            {
+              "in": "_parse_content_length",
+              "kind": "except",
+              "line": 286
+            },
+            {
+              "in": "_parse_content_length",
+              "kind": "raise",
+              "line": 287
+            },
+            {
+              "in": "_parse_content_length",
+              "kind": "raise",
+              "line": 289
+            },
+            {
+              "in": "_parse_content_length",
+              "kind": "raise",
+              "line": 295
+            },
+            {
+              "in": "_parse_content_length",
+              "kind": "raise",
+              "line": 297
+            },
+            {
+              "in": "_parse_content_length",
+              "kind": "raise",
+              "line": 299
+            },
+            {
+              "in": "_read_exact",
+              "kind": "raise",
+              "line": 309
             },
             {
               "in": "_read_message_blocking",
               "kind": "raise",
-              "line": 266
+              "line": 315
+            },
+            {
+              "in": "_read_message_blocking",
+              "kind": "raise",
+              "line": 320
+            },
+            {
+              "in": "_read_message_blocking",
+              "kind": "raise",
+              "line": 328
+            },
+            {
+              "in": "_read_message_blocking",
+              "kind": "raise",
+              "line": 330
+            },
+            {
+              "in": "_read_message_blocking",
+              "kind": "raise",
+              "line": 334
+            },
+            {
+              "in": "_read_message_blocking",
+              "kind": "raise",
+              "line": 342
+            },
+            {
+              "in": "_read_message_blocking",
+              "kind": "raise",
+              "line": 352
             }
           ],
-          "hash": "4b726376a74556b5af648f61f1696af4f164587cd9137e039486fc47ad81da24",
+          "hash": "58b1be763b6cb79f93db2d2b412eca8adcbb0d6a6b2bbdfe387a4c7766491675",
           "importsFiles": [
             "src/mcp_stress_test/models.py"
           ],
@@ -2272,20 +2362,40 @@
             {
               "in": "handle_tool_call",
               "kind": "except",
-              "line": 419
+              "line": 425
+            },
+            {
+              "in": "run_stdio",
+              "kind": "raise",
+              "line": 620
+            },
+            {
+              "in": "run_stdio",
+              "kind": "raise",
+              "line": 622
+            },
+            {
+              "in": "run_stdio",
+              "kind": "raise",
+              "line": 624
+            },
+            {
+              "in": "run_stdio",
+              "kind": "raise",
+              "line": 630
             },
             {
               "in": "run_stdio",
               "kind": "except",
-              "line": 591
+              "line": 633
             },
             {
               "in": "run_stdio",
               "kind": "except",
-              "line": 607
+              "line": 649
             }
           ],
-          "hash": "cebc7b9acc4a6ba9f1c9adfc62035b912204e98adf71227fb3039867bf901a0a",
+          "hash": "98160783df17fb2e51b7d11f595b0485cf37a8afcd6afc3fc7c8a9c8b8948fc8",
           "importsFiles": [
             "src/mcp_stress_test/models.py"
           ],
@@ -2343,7 +2453,7 @@
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 13,
+      "testedBy": 14,
       "unresolvedSites": 0
     },
     {
@@ -2652,7 +2762,7 @@
           "testFramework": "pytest"
         },
         {
-          "hash": "25d394f4ae0432f7b74dedb00fdc580a475a88807e78fd38a1742fdca77b9283",
+          "hash": "a13ecbe1ec47aca6811f7fb5cba5131ebbf6c95403bd0da6f70b06484c78108a",
           "importsFiles": [
             "src/mcp_stress_test/core/config.py",
             "src/mcp_stress_test/core/protocols.py",
@@ -2669,6 +2779,20 @@
           ],
           "path": "tests/test_wave_at_regressions.py",
           "pytestStyle": true
+        },
+        {
+          "hash": "35adf4f8dc9272a07c3906683782ddaf38b09a97fe53b49889d5ba8052a044ce",
+          "importsFiles": [
+            "src/mcp_stress_test/models.py",
+            "src/mcp_stress_test/scanner/__init__.py",
+            "src/mcp_stress_test/scanner/mcp_client.py",
+            "src/mcp_stress_test/servers/__init__.py",
+            "src/mcp_stress_test/servers/base.py",
+            "src/mcp_stress_test/servers/domains.py"
+          ],
+          "path": "tests/test_wave_au_regressions.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
         },
         {
           "exports": [
@@ -2980,7 +3104,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 17
+          "files": 18
         }
       ],
       "readers": [],
@@ -3075,7 +3199,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 17,
+          "files": 18,
           "job": "test",
           "junit": true,
           "runner": "pytest",
@@ -3681,7 +3805,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 17
+          "files": 18
         }
       ],
       "readers": [],
@@ -3796,7 +3920,7 @@
         {
           "config": "pyproject.toml",
           "coverage": true,
-          "files": 17,
+          "files": 18,
           "job": "test",
           "runner": "pytest",
           "step": "Run tests"
@@ -3989,8 +4113,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "5fc5d5b2de64e81ea7fa85da45926b9ead52d8d1",
-    "tracked": 151
+    "commit": "802639e28e040dca36226d215e2833ea5abac75b",
+    "tracked": 152
   },
   "landings": [
     {
@@ -4346,6 +4470,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 17,
+  "testFiles": 18,
   "unassigned": []
 }
