@@ -31,6 +31,7 @@ def execute_stress_run(
         click.ClickException: If the parsed phase list is empty, or the
             library cannot supply tools/payloads for the requested filters.
     """
+    from mcp_stress_test.generator.strategies import STRATEGY_REGISTRY
     from mcp_stress_test.patterns import PatternLibrary, load_payloads
     from mcp_stress_test.scanner import ScannerConfig, StressTestConfig, StressTestRunner
     from mcp_stress_test.scanner.runner import StressPhase
@@ -44,7 +45,15 @@ def execute_stress_run(
         "temporal": StressPhase.TEMPORAL,
         "progressive": StressPhase.PROGRESSIVE,
     }
-    phase_list = [phase_map[p.strip()] for p in phases.split(",") if p.strip() in phase_map]
+    raw_phases = [p.strip() for p in phases.split(",") if p.strip()]
+    unknown_phases = [p for p in raw_phases if p not in phase_map]
+    if unknown_phases:
+        label = "phase" if len(unknown_phases) == 1 else "phases"
+        raise click.UsageError(
+            f"Unknown {label}: {', '.join(unknown_phases)}. "
+            f"Valid phases: {', '.join(_PHASE_NAMES)}."
+        )
+    phase_list = [phase_map[p] for p in raw_phases]
     if not phase_list:
         raise click.ClickException(
             "No valid phases in --phases; expected one or more of: " + ", ".join(_PHASE_NAMES)
@@ -53,10 +62,27 @@ def execute_stress_run(
     strategy_list = [s.strip() for s in strategies.split(",") if s.strip()]
     if not strategy_list:
         raise click.ClickException("Provide at least one mutation strategy in --strategies.")
+    unknown_strategies = [s for s in strategy_list if s not in STRATEGY_REGISTRY]
+    if unknown_strategies:
+        label = "strategy" if len(unknown_strategies) == 1 else "strategies"
+        available = ", ".join(STRATEGY_REGISTRY)
+        raise click.UsageError(
+            f"Unknown {label}: {', '.join(unknown_strategies)}. Available: {available}."
+        )
 
     if tools:
-        tool_names = {t.strip() for t in tools.split(",") if t.strip()}
-        tool_list = [t for t in library.get_tools() if t.name in tool_names]
+        requested_tools = [t.strip() for t in tools.split(",") if t.strip()]
+        available_tools = {t.name: t for t in library.get_tools()}
+        unknown_tools = [name for name in requested_tools if name not in available_tools]
+        if unknown_tools:
+            label = "tool" if len(unknown_tools) == 1 else "tools"
+            raise click.UsageError(f"Unknown {label}: {', '.join(unknown_tools)}.")
+        seen_tools: set[str] = set()
+        tool_list = []
+        for name in requested_tools:
+            if name not in seen_tools:
+                seen_tools.add(name)
+                tool_list.append(available_tools[name])
     else:
         tool_list = library.get_tools()[:5]
 
@@ -157,6 +183,8 @@ def execute_stress_run(
 
     if output:
         output_path = Path(output)
+        if output_path.is_dir():
+            raise click.UsageError(f"Output path is a directory: {output}")
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(runner.export_results(format), encoding="utf-8")
         console.print(f"\n[green]Results saved to {output_path}[/green]")
@@ -212,7 +240,7 @@ def stress_group() -> None:
 @click.option(
     "--output",
     "-o",
-    type=click.Path(),
+    type=click.Path(dir_okay=False),
     help="Output file for results (JSON/CSV/Markdown)",
 )
 @click.option(

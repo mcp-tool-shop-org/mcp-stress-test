@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import click
 from rich.console import Console
@@ -119,7 +120,7 @@ def chain_show(chain_name: str) -> None:
     default=None,
     help="Command template for --scanner cli (use {input} for tool JSON path)",
 )
-@click.option("--output", "-o", type=click.Path(), help="Output file for results")
+@click.option("--output", "-o", type=click.Path(dir_okay=False), help="Output file for results")
 @click.option("--json-output", is_flag=True, help="Output as JSON")
 @quality_gate_options
 def chain_execute(
@@ -234,7 +235,9 @@ def chain_execute(
         console.print(f"  Step detection rate: {stats.step_detection_rate:.1f}%")
 
     if output:
-        with open(output, "w") as f:
+        output_path = Path(output)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        with output_path.open("w", encoding="utf-8") as f:
             json.dump(
                 [
                     {

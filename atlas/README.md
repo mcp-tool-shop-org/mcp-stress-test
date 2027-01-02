@@ -1,18 +1,18 @@
 # mcp-stress-test: how it works
 
-Mapped at 2027-01-02 from commit ce43fce by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit 601aff8 by Atlas 1.28.0.
 
 ## What this is
 
-7 parts, mostly Python (81 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 6 doors; CI and Publish each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.
+7 parts, mostly Python (82 files), Astro (2), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 6 doors; CI and Publish each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.
 
-## What changed since 2026-12-08 (d047d72)
+## What changed since 2027-01-02 (ce43fce)
 
-- PRESS_RELEASE.md is now read by tests/test_cli_docs_contract.py.
-- site/src/content/docs/handbook/ is now also read by tests/test_cli_docs_contract.py.
-- site/src/site-config.ts is now read by tests/test_cli_docs_contract.py.
-- And 1 more new writer or reader of a place.
-- 1 file added, 1 removed and 26 changed content, across 5 parts.
+- .github/workflows/pages.yml is now read by tests/test_wave_u_regressions.py.
+- pyproject.toml is now also read by tests/test_wave_u_regressions.py.
+- site/astro.config.mjs is now read by tests/test_wave_u_regressions.py.
+- And 2 more new writers and readers of places.
+- 3 files added and 20 changed content, across 5 parts.
 
 ## What comes in
 
@@ -36,7 +36,7 @@ CI writes nothing this map can see.
 
 **Publish** runs src/mcp_stress_test/cli/__init__.py and tests/, checks src/mcp_stress_test/, packs LICENSE, README.md, pyproject.toml and 66 more into an image (on a run by hand, only with publish_docker true), creates a GitHub release on a tag push, publishes a container image (on a run by hand, only with publish_docker true), and publishes to PyPI (on a run by hand, only with publish_pypi true).
 
-**Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site on a push to main.
+**Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site on main.
 
 **CodeQL** runs no file this map can see and scans code with CodeQL.
 
@@ -85,7 +85,7 @@ Read those in order to follow one run of mcp-stress end to end. This path follow
 
 - 3 imports could not be resolved: `tests/test_fuzz_corpus.py` imports a path built at run time; `tests/test_operator_contract.py` imports a path built at run time, twice.
 - 3 writes and 7 reads use paths built at run time and are not named here.
-- 12 writes and 23 reads go to a path their caller passes, not to this repository.
+- 9 writes and 22 reads go to a path their caller passes, not to this repository.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

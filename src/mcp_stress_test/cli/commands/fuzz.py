@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import click
 from rich.console import Console
@@ -26,7 +27,7 @@ def fuzz_group() -> None:
 @click.option("--payload", "-p", required=True, help="Attack payload to mutate")
 @click.option("--model", "-m", default="llama3.2", help="Ollama model to use")
 @click.option("--strategies", "-s", default="all", help="Mutation strategies (comma-separated)")
-@click.option("--output", "-o", type=click.Path(), help="Output file for results")
+@click.option("--output", "-o", type=click.Path(dir_okay=False), help="Output file for results")
 @click.option("--json-output", is_flag=True, help="Output as JSON")
 def fuzz_run(
     payload: str,
@@ -78,7 +79,9 @@ def fuzz_run(
         click.echo(json.dumps(output_data, indent=2))
 
     if output:
-        with open(output, "w") as f:
+        output_path = Path(output)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        with output_path.open("w", encoding="utf-8") as f:
             json.dump(
                 [{"strategy": r.mutation_type, "mutated": r.mutated_payload} for r in results],
                 f,
@@ -92,7 +95,13 @@ def fuzz_run(
 @fuzz_group.command("evasion")
 @click.option("--payload", "-p", required=True, help="Attack payload to test")
 @click.option("--tool", "-t", required=True, help="Tool name to target")
-@click.option("--max-attempts", "-n", default=10, help="Maximum mutation attempts")
+@click.option(
+    "--max-attempts",
+    "-n",
+    type=click.IntRange(min=1),
+    default=10,
+    help="Maximum mutation attempts",
+)
 @click.option("--model", "-m", default="llama3.2", help="Ollama model to use")
 @click.option(
     "--scanner",
@@ -187,7 +196,7 @@ def fuzz_evasion(
     type=click.Choice(["semantic", "syntactic", "hybrid", "fragmentation"]),
     help="Mutation strategy",
 )
-@click.option("--count", "-n", default=5, help="Number of mutations")
+@click.option("--count", "-n", type=click.IntRange(min=1), default=5, help="Number of mutations")
 def fuzz_mutate(payload: str, strategy: str, count: int) -> None:
     """Apply deterministic mutations to a payload.
 

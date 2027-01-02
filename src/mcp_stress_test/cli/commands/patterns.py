@@ -38,7 +38,7 @@ def patterns_group() -> None:
 )
 @click.option(
     "--limit",
-    type=int,
+    type=click.IntRange(min=1),
     default=20,
     help="Maximum number of results",
 )

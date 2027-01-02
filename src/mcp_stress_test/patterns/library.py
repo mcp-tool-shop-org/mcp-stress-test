@@ -835,7 +835,9 @@ class PatternLibrary:
         if domain:
             result = [tc for tc in result if tc.target_tool.domain == domain]
 
-        if limit:
+        if limit is not None:
+            if limit <= 0:
+                raise ValueError(f"limit must be a positive integer, got {limit}")
             result = result[:limit]
 
         return result

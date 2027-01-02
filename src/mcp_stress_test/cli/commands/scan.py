@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import click
 from rich.console import Console
@@ -167,7 +168,7 @@ def scan_compare(
 @click.option(
     "--strategies", "-s", default="direct_injection,obfuscation", help="Comma-separated strategies"
 )
-@click.option("--output", "-o", type=click.Path(), help="Output JSON file")
+@click.option("--output", "-o", type=click.Path(dir_okay=False), help="Output JSON file")
 @click.option(
     "--scanner",
     default="mock",
@@ -298,7 +299,9 @@ def scan_batch(
     )
 
     if output:
-        with open(output, "w") as f:
+        output_path = Path(output)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        with output_path.open("w", encoding="utf-8") as f:
             json.dump({"results": results}, f, indent=2)
         console.print(f"[green]Results saved to {output}[/green]")
 

@@ -28,53 +28,53 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 3,
       "assigned": 0,
-      "changed": 26,
+      "changed": 20,
       "moved": 0,
       "parts": 5,
-      "removed": 1,
+      "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "landing",
-        "sentence": "PRESS_RELEASE.md is now read by tests/test_cli_docs_contract.py.",
+        "sentence": ".github/workflows/pages.yml is now read by tests/test_wave_u_regressions.py.",
         "subjects": [
-          "PRESS_RELEASE.md",
-          "tests/test_cli_docs_contract.py"
+          ".github/workflows/pages.yml",
+          "tests/test_wave_u_regressions.py"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "site/src/content/docs/handbook/ is now also read by tests/test_cli_docs_contract.py.",
+        "sentence": "pyproject.toml is now also read by tests/test_wave_u_regressions.py.",
         "subjects": [
-          "site/src/content/docs/handbook/",
-          "tests/test_cli_docs_contract.py"
+          "pyproject.toml",
+          "tests/test_wave_u_regressions.py"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "site/src/site-config.ts is now read by tests/test_cli_docs_contract.py.",
+        "sentence": "site/astro.config.mjs is now read by tests/test_wave_u_regressions.py.",
         "subjects": [
-          "site/src/site-config.ts",
-          "tests/test_cli_docs_contract.py"
+          "site/astro.config.mjs",
+          "tests/test_wave_u_regressions.py"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "And 1 more new writer or reader of a place.",
+        "sentence": "And 2 more new writers and readers of places.",
         "subjects": []
       },
       {
         "kind": "counts",
-        "sentence": "1 file added, 1 removed and 26 changed content, across 5 parts.",
+        "sentence": "3 files added and 20 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "d047d72e04a3c12c0b898b3d503435a058dbca31",
-      "generatedAt": "2026-12-08T20:32:18.784Z"
+      "commit": "ce43fce31f72f716611f56892bcc4ccd95bbd0d8",
+      "generatedAt": "2027-01-02T01:55:52.665Z"
     },
     "unchanged": false
   },
@@ -83,9 +83,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "ce43fce31f72f716611f56892bcc4ccd95bbd0d8",
+  "commit": "601aff862fdf772335deeae0debcc918c5b6eaae",
   "defaultBranch": "main",
-  "derived": "7 parts, mostly Python (81 files), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 6 doors; CI and Publish each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.",
+  "derived": "7 parts, mostly Python (82 files), Astro (2), CSS (2), TypeScript (2) and JavaScript (1). Work enters through 6 doors; CI and Publish each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to PyPI and a container image. It deploys a site to GitHub Pages. People run mcp-stress.",
   "doors": [
     {
       "checks": [
@@ -113,7 +113,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 13
+          "files": 14
         }
       ],
       "runs": [
@@ -173,7 +173,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 13
+          "files": 14
         }
       ],
       "runs": [
@@ -206,7 +206,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 6
         }
       ],
       "runs": [
@@ -216,7 +216,7 @@
       "runsCount": 2,
       "runsMore": 0,
       "sends": [
-        "deploys the site on a push to main"
+        "deploys the site on main"
       ],
       "stages": [],
       "triggers": [
@@ -311,11 +311,11 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2027-01-02T01:55:52.665Z",
+  "generatedAt": "2027-01-02T07:56:26.072Z",
   "limits": [
     "3 imports could not be resolved: `tests/test_fuzz_corpus.py` imports a path built at run time; `tests/test_operator_contract.py` imports a path built at run time, twice.",
     "3 writes and 7 reads use paths built at run time and are not named here.",
-    "12 writes and 23 reads go to a path their caller passes, not to this repository.",
+    "9 writes and 22 reads go to a path their caller passes, not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
@@ -342,10 +342,10 @@
   "startReason": "This path follows mcp-stress (a command people run) from its entry, since CI runs only tests and checks.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 13,
+  "testFiles": 14,
   "testedBy": {
     "site": 0,
-    "src": 10
+    "src": 11
   },
   "testedCodeParts": 2,
   "unnamedWrites": 3,
